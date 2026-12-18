@@ -1,0 +1,514 @@
+"""Draws every SVG used in the blog. Charts read the real numbers from results/*.json."""
+import json
+import math
+import sys
+from html import escape
+from pathlib import Path
+
+from tokenizer import Tokenizer, merge
+
+BLUE, ORANGE, AQUA, YELLOW = "#257de0", "#f47230", "#00b894", "#f2a600"
+TINT = {BLUE: "#e4effb", ORANGE: "#fdebe1", AQUA: "#dcf6f0", YELLOW: "#fdf2d9", "#999999": "#f1f1f1"}
+INK, GREY, LINE = "#191919", "#666666", "#e4e4e4"
+OUT = Path("assets")
+
+
+def n(v):
+    return f"{v:.2f}".rstrip("0").rstrip(".")
+
+
+def text(x, y, s, size=15, color=INK, anchor="start", weight=400, mono=False, extra=""):
+    family = ' font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"' if mono else ""
+    return (f'<text x="{n(x)}" y="{n(y)}" font-size="{size}" fill="{color}" text-anchor="{anchor}" '
+            f'font-weight="{weight}"{family} {extra}>{escape(s)}</text>')
+
+
+def rect(x, y, w, h, fill, stroke="none", r=6, extra=""):
+    return (f'<rect x="{n(x)}" y="{n(y)}" width="{n(w)}" height="{n(h)}" rx="{r}" fill="{fill}" '
+            f'stroke="{stroke}" {extra}/>')
+
+
+def line(x1, y1, x2, y2, color=LINE, w=1, extra=""):
+    return f'<line x1="{n(x1)}" y1="{n(y1)}" x2="{n(x2)}" y2="{n(y2)}" stroke="{color}" stroke-width="{w}" {extra}/>'
+
+
+def path(d, color, w=2, extra="", fill="none"):
+    return f'<path d="{d}" stroke="{color}" stroke-width="{w}" fill="{fill}" stroke-linecap="round" stroke-linejoin="round" {extra}/>'
+
+
+def chip(x, y, s, color=BLUE, w=None, h=34, size=15):
+    w = w or len(s) * size * 0.605 + 18
+    return rect(x, y, w, h, TINT[color], color) + text(x + w / 2, y + h / 2 + size * 0.35, s, size, anchor="middle", mono=True), w
+
+
+def during(start, end, total, body, rest=0):
+    """Show `body` only between start and end seconds of a loop that lasts `total` seconds."""
+    if start <= 0:
+        times, values = [0, end / total], [1, 0]
+    elif end >= total:
+        times, values = [0, start / total], [0, 1]
+    else:
+        times, values = [0, start / total, end / total], [0, 1, 0]
+    a = (f'<animate attributeName="opacity" dur="{total}s" repeatCount="indefinite" calcMode="discrete" '
+         f'keyTimes="{";".join(f"{t:.4f}" for t in times)}" values="{";".join(map(str, values))}"/>')
+    return f'<g opacity="{rest}">{body}{a}</g>'
+
+
+def save(name, w, h, title, body):
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" '
+           f'font-family="system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif">'
+           f'<title>{escape(title)}</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" '
+           f'markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="{GREY}"/></marker></defs>'
+           + rect(0.5, 0.5, w - 1, h - 1, "#ffffff", LINE, 12) + body + "</svg>\n")
+    (OUT / f"{name}.svg").write_text(svg, encoding="utf-8")
+
+
+def show(tok, i):
+    return tok.decode([i]).replace(" ", "␣").replace("\n", "↵")
+
+
+# ---------------------------------------------------------------- text pictures
+
+def tokenize(tok):
+    s = "Once upon a time there was a little rabbit."
+    ids = tok.encode(s)
+    b = text(40, 44, "The text", 14, GREY) + text(40, 74, s, 20)
+    b += text(40, 122, "What the tokenizer makes of it (␣ is a space)", 14, GREY)
+    x = 40
+    colors = [BLUE, ORANGE, AQUA]
+    for k, i in enumerate(ids):
+        c, w = chip(x, 138, show(tok, i), colors[k % 3], size=14)
+        b += c + line(x + w / 2, 176, x + w / 2, 200, GREY, 1, 'marker-end="url(#a)"')
+        b += text(x + w / 2, 222, str(i), 14, anchor="middle", mono=True)
+        x += w + 7
+    b += text(40, 258, "What the model sees: only these numbers", 14, GREY)
+    save("tokenize", max(900, int(x + 33)), 280, "A sentence is split into tokens and every token becomes a number", b)
+
+
+def bpe(tok):
+    ids = list(" little".encode())
+    rows = [(ids, None)]
+    while len(ids) > 1:
+        pair = min(zip(ids, ids[1:]), key=lambda p: tok.merges.get(p, 1e9))
+        if pair not in tok.merges:
+            break
+        ids = merge(ids, pair, tok.merges[pair])
+        rows.append((ids, tok.merges[pair]))
+    step, total = 1.2, 1.2 * len(rows) + 2.5
+    h = 70 + 48 * len(rows)
+    b = text(40, 38, "Building the token “␣little” one merge at a time", 16, weight=600)
+    for r, (ids, new) in enumerate(rows):
+        x, y, row = 250, 62 + 48 * r, ""
+        row += text(40, y + 22, "start with letters" if r == 0 else f"merge no. {new - 255}", 14, GREY)
+        for i in ids:
+            c, w = chip(x, y, show(tok, i), ORANGE if i == new else BLUE)
+            row += c
+            x += w + 8
+        b += row if r == 0 else during(r * step, total, total, row, rest=1)
+    save("bpe", 900, h, "Byte pair encoding joins letters into bigger and bigger pieces", b)
+
+
+def shift(tok):
+    ids = tok.encode("Once upon a time there was a")
+    b = text(40, 50, "input x", 15, weight=600) + text(40, 156, "target y", 15, weight=600)
+    x, total = 140, len(ids) + 0.5
+    for k in range(len(ids) - 1):
+        a, c = show(tok, ids[k]), show(tok, ids[k + 1])
+        w = max(len(a), len(c)) * 9.1 + 18
+        b += chip(x, 28, a, BLUE, w)[0] + chip(x, 134, c, ORANGE, w)[0]
+        b += line(x + w / 2, 68, x + w / 2, 126, GREY, 1.5, 'marker-end="url(#a)"')
+        b += during(k, k + 1 if k < len(ids) - 2 else total, total,
+                    rect(x - 5, 20, w + 10, 156, "none", INK, 10, 'stroke-width="2"'))
+        x += w + 14
+    b += text(40, 208, "One short piece of text gives us eight small exams. At every position the question is the same: what comes next?", 14, GREY)
+    save("shift", 900, 230, "The target is the input moved one step to the left", b)
+
+
+def attention():
+    words = ["The", "little", "rabbit", "ran", "because", "it", "was", "afraid"]
+    weight = [4, 11, 62, 9, 6, 8]
+    xs, x = [], 60
+    b = text(40, 40, "Building a new meaning for “it”", 16, weight=600)
+    for k, w in enumerate(words):
+        cw = len(w) * 9.6 + 24
+        later = k > 5
+        c, _ = chip(x, 210, w, "#999999" if later else ORANGE if k == 5 else BLUE, cw, 38, 16)
+        b += f'<g opacity="{0.45 if later else 1}">{c}</g>'
+        xs.append(x + cw / 2)
+        x += cw + 16
+    total = 9
+    for k in range(5):
+        mid, top = (xs[k] + xs[5]) / 2, 200 - (xs[5] - xs[k]) * 0.42
+        d = f"M{n(xs[5])} 206 C{n(xs[5])} {n(top)} {n(xs[k])} {n(top)} {n(xs[k])} 206"
+        b += during(0.6 + k * 0.9, total, total, path(d, BLUE, 1 + weight[k] / 7, 'stroke-opacity="0.65"'), rest=1)
+    for k in range(6):
+        b += during(0.6 + k * 0.9, total, total,
+                    text(xs[k], 274, f"{weight[k]}%", 15, anchor="middle", weight=600 if weight[k] > 50 else 400), rest=1)
+    b += text(xs[6] - 24, 274, "not visible yet", 13, GREY)
+    b += text(40, 312, "“it” looks at itself and every earlier word, and takes most of its meaning from “rabbit”. Example numbers.", 14, GREY)
+    save("attention", 900, 334, "The word it pays most attention to the word rabbit", b)
+
+
+def mask():
+    words = ["Once", "upon", "a", "time", "there", "was"]
+    s, x0, y0 = 46, 170, 78
+    b = text(x0, 36, "can look at", 14, GREY)
+    total, outline = 7.5, ""
+    for r, w in enumerate(words):
+        b += text(x0 - 14, y0 + r * s + 28, w, 14, anchor="end", mono=True)
+        b += text(x0 + r * s + 21, y0 - 12, w, 13, anchor="middle", mono=True)
+        for c in range(6):
+            b += rect(x0 + c * s, y0 + r * s, s - 4, s - 4, BLUE if c <= r else "#eeeeee", r=4)
+        outline += during(r, r + 1 if r < 5 else total, total, rect(x0 - 5, y0 + r * s - 5, 6 * s + 6, s + 6, "none", INK, 8, 'stroke-width="2"'))
+    b += outline
+    for y, color, a, c in [(130, BLUE, "Allowed", "A past word, or the word itself."),
+                           (190, "#eeeeee", "Blocked", "A future word. Looking would be cheating.")]:
+        b += rect(500, y - 16, 22, 22, color, r=4) + text(534, y, a, 15, weight=600) + text(534, y + 22, c, 14, GREY)
+    b += text(500, 262, "Read it row by row. “time” can see", 14) + text(500, 284, "“Once upon a time” and nothing after it.", 14)
+    save("causal-mask", 900, 376, "Each word can only look at itself and the words before it", b)
+
+
+def rope():
+    b = text(40, 38, "The same word at six different positions", 16, weight=600)
+    total, r = 7.5, 34
+    for row, (label, turn) in enumerate([("fast pair", 50), ("slow pair", 9)]):
+        cy = 118 + row * 110
+        b += text(40, cy + 5, label, 14, GREY)
+        for p in range(6):
+            cx, a = 190 + p * 120, math.radians(p * turn)
+            b += f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="#fafafa" stroke="{LINE}"/>'
+            b += line(cx, cy, cx + (r - 4) * math.cos(a), cy - (r - 4) * math.sin(a), BLUE if row == 0 else ORANGE, 3, 'stroke-linecap="round"')
+            b += f'<circle cx="{cx}" cy="{cy}" r="3.5" fill="{INK}"/>'
+    for p in range(6):
+        cx = 190 + p * 120
+        b += text(cx, 292, f"position {p}", 13, GREY, "middle")
+        b += during(p, p + 1 if p < 5 else total, total, rect(cx - 48, 72, 96, 232, "none", INK, 12, 'stroke-width="2"'))
+    b += text(40, 334, "The turn between two words depends only on how far apart they are, not on where the sentence starts.", 14, GREY)
+    save("rope", 900, 356, "Rotary position embeddings turn each pair of numbers by an angle that depends on position", b)
+
+
+def block():
+    cy, b = 170, text(40, 38, "One transformer block", 16, weight=600)
+    boxes = [(120, 90, "Norm", "keep sizes sane", "#999999"), (240, 130, "Attention", "words talk", BLUE),
+             (500, 90, "Norm", "keep sizes sane", "#999999"), (620, 130, "Feed forward", "each word thinks", ORANGE)]
+    b += line(40, cy, 862, cy, GREY, 2, 'marker-end="url(#a)"')
+    for x0, x1 in [(84, 426), (464, 806)]:
+        b += path(f"M{x0} {cy} V90 H{x1} V{cy - 18}", AQUA, 2.5, 'marker-end="url(#a)"')
+        b += text((x0 + x1) / 2, 80, "shortcut: keep the original", 13, GREY, "middle")
+    for x, w, a, c, color in boxes:
+        b += rect(x, cy - 32, w, 64, TINT[color], color) + text(x + w / 2, cy + 5, a, 15, anchor="middle", weight=600)
+        b += text(x + w / 2, cy + 54, c, 13, GREY, "middle")
+    for x in (426, 806):
+        b += f'<circle cx="{x}" cy="{cy}" r="16" fill="#ffffff" stroke="{AQUA}" stroke-width="2.5"/>' + text(x, cy + 7, "+", 22, anchor="middle")
+    main = f"M40 {cy} H860"
+    side = f"M40 {cy} H84 V90 H426 V{cy} H464 V90 H806 V{cy} H860"
+    for d, color in [(main, BLUE), (side, AQUA)]:
+        b += f'<circle r="7" fill="{color}"><animateMotion dur="5s" repeatCount="indefinite" path="{d}"/></circle>'
+    b += text(40, 262, "The input goes through the boxes, and a copy of it travels on the shortcut. At each + the two are added.", 14, GREY)
+    save("block", 900, 286, "Data flow through one transformer block with two shortcuts", b)
+
+
+def logloss():
+    f = Frame(900, 330, (0, 1), (0, 5), "probability given to the correct token", "loss")
+    pts = [(p / 200, -math.log(p / 200)) for p in range(2, 201) if -math.log(p / 200) <= 5]
+    f.line(pts, BLUE)
+    for p, label in [(0.02, "2% sure: loss 3.9"), (0.2, "20% sure: loss 1.6"), (0.9, "90% sure: loss 0.1")]:
+        f.dot(p, -math.log(p), BLUE)
+        end = p > 0.8
+        f.b += text(f.x(p) + (4 if end else 12), f.y(-math.log(p)) - (12 if end else 8), label, 14, anchor="end" if end else "start")
+    f.save("loss-function", "Loss is high when the model gives the correct token a low probability")
+
+
+def descent():
+    b = ""
+    panels = [("Too small", "safe, but very slow", 0.02), ("Just right", "quick and steady", 0.2), ("Too big", "jumps out of the valley", 1.06)]
+    for k, (a, c, lr) in enumerate(panels):
+        x0 = 30 + k * 290
+        X = lambda v: x0 + 130 + v * 62
+        Y = lambda v: 250 - v * v * 45
+        curve = "M" + " L".join(f"{n(X(v / 20))} {n(Y(v / 20))}" for v in range(-40, 41))
+        b += text(x0 + 130, 38, a, 16, anchor="middle", weight=600) + text(x0 + 130, 60, c, 14, GREY, "middle")
+        b += path(curve, "#bdbdbd", 3)
+        v, vs = -1.3, []
+        for _ in range(9):
+            vs.append(v)
+            v -= lr * 2 * v
+        vs = [max(-1.98, min(1.98, v)) for v in vs]
+        color = [BLUE, AQUA, ORANGE][k]
+        for v in vs[:-1]:
+            b += f'<circle cx="{n(X(v))}" cy="{n(Y(v) - 8)}" r="3.5" fill="{color}" opacity="0.4"/>'
+        keys = ";".join(f"{i / len(vs):.3f}" for i in range(len(vs)))
+        anim = "".join(f'<animate attributeName="{attr}" dur="7s" repeatCount="indefinite" calcMode="discrete" keyTimes="{keys}" '
+                       f'values="{";".join(n(fn(v)) for v in vs)}"/>' for attr, fn in [("cx", X), ("cy", lambda v: Y(v) - 8)])
+        b += f'<circle cx="{n(X(vs[-1]))}" cy="{n(Y(vs[-1]) - 8)}" r="9" fill="{color}">{anim}</circle>'
+        b += text(x0 + 130, 284, "lowest loss", 13, GREY, "middle")
+    save("learning-rate", 900, 304, "A ball rolling into a valley with a small, a good and a large learning rate", b)
+
+
+def sft_mask(tok):
+    rows = [("<|user|>", 0), ("Ask me a question.", 0), ("<|assistant|>", 0)]
+    b = text(40, 40, "One training example", 16, weight=600)
+    x = 40
+    for s, _ in rows:
+        c, w = chip(x, 60, s, "#999999", size=13)
+        b += c
+        x += w + 6
+    c, w1 = chip(40, 118, "Where did the little fox go?", AQUA, size=13)
+    d, w2 = chip(46 + w1, 118, "<|end|>", AQUA, size=13)
+    b += c + d
+    b += text(x + 12, 82, "read, but not graded", 14, GREY) + text(58 + w1 + w2, 140, "graded: the model learns to write this", 14, GREY)
+    b += text(40, 190, "The question gets the target -100, so it adds nothing to the loss. Only the answer teaches the model.", 14, GREY)
+    save("sft-mask", 900, 214, "Only the answer part of an instruction example is graded", b)
+
+
+def kv_cache():
+    words, s, b = ["Once", "upon", "a", "time", "there", "was"], 40, ""
+    total = 8
+    for k, (a, c) in enumerate([("Without a cache", "every step does all the old work again"), ("With a cache", "every step only does the new token")]):
+        x0 = 100 + k * 430
+        b += text(x0, 38, a, 16, weight=600) + text(x0, 60, c, 14, GREY)
+        for r in range(6):
+            row = text(x0 - 12, 82 + r * s + 23, f"{r + 1}", 13, GREY, "end")
+            for q in range(r + 1):
+                new = k == 0 or q == r
+                row += rect(x0 + q * s, 82 + r * s, s - 4, s - 4, ORANGE if new else TINT[BLUE], "none" if new else BLUE, 4)
+            b += during(0.5 + r, total, total, row, rest=1)
+    b += text(40, 105, "step", 13, GREY)
+    for x, f, st, l in [(100, ORANGE, "none", "worked out in this step"), (330, TINT[BLUE], BLUE, "already saved, just read it")]:
+        b += rect(x, 336, 18, 18, f, st, 4) + text(x + 26, 350, l, 14)
+    save("kv-cache", 900, 374, "A cache avoids repeating work for old tokens", b)
+
+
+# ---------------------------------------------------------------- charts
+
+class Frame:
+    def __init__(self, w, h, xr, yr, xlabel, ylabel, right=40, xt=5, yt=5, xfmt=None, top=46):
+        self.w, self.h, self.xr, self.yr = w, h, xr, yr
+        self.l, self.r, self.t, self.bot = 70, right, top, 58
+        self.b = text(24, 28, ylabel, 14, GREY)
+        xfmt = xfmt or (lambda v: f"{v:g}" if v < 1000 else f"{v:,.0f}")
+        for i in range(yt + 1):
+            v = yr[0] + (yr[1] - yr[0]) * i / yt
+            self.b += line(self.l, self.y(v), w - self.r, self.y(v)) + text(self.l - 10, self.y(v) + 5, f"{v:g}", 13, GREY, "end")
+        for i in range(xt + 1):
+            v = xr[0] + (xr[1] - xr[0]) * i / xt
+            self.b += text(self.x(v), h - self.bot + 22, xfmt(v), 13, GREY, "middle")
+        self.b += text((self.l + w - self.r) / 2, h - 14, xlabel, 14, GREY, "middle")
+
+    def x(self, v):
+        return self.l + (v - self.xr[0]) / (self.xr[1] - self.xr[0]) * (self.w - self.l - self.r)
+
+    def y(self, v):
+        return self.h - self.bot - (v - self.yr[0]) / (self.yr[1] - self.yr[0]) * (self.h - self.t - self.bot)
+
+    def line(self, pts, color, dash=""):
+        d = "M" + " L".join(f"{n(self.x(a))} {n(self.y(b))}" for a, b in pts)
+        self.b += path(d, color, 2.5, f'stroke-dasharray="{dash}"' if dash else "")
+
+    def dot(self, a, b, color):
+        self.b += f'<circle cx="{n(self.x(a))}" cy="{n(self.y(b))}" r="5" fill="{color}" stroke="#ffffff" stroke-width="2"/>'
+
+    def end_label(self, a, b, color, s, dy=5):
+        self.b += f'<circle cx="{n(self.x(a) + 14)}" cy="{n(self.y(b) + dy - 5)}" r="5" fill="{color}"/>'
+        self.b += text(self.x(a) + 25, self.y(b) + dy, s, 14)
+
+    def save(self, name, title):
+        save(name, self.w, self.h, title, self.b)
+
+
+def read(name):
+    return json.loads(Path(f"results/{name}.json").read_text())
+
+
+def lr_compare():
+    f = Frame(900, 360, (0, 300), (4, 8), "training step", "validation loss (lower is better)", 190, 6, 4)
+    for name, color, label in [("lr_0.00003", BLUE, "too small (0.00003)"), ("lr_0.003", AQUA, "good (0.003)"), ("lr_0.3", ORANGE, "too big (0.3)")]:
+        pts = [(e[0], min(e[2], 8)) for e in read(name)["evals"]]
+        f.line(pts, color)
+        f.end_label(*pts[-1], color, label)
+    f.save("learning-rate-runs", "Validation loss for three learning rates on a small model")
+
+
+def schedule():
+    log = read("base")
+    last = log["steps"][-1][0] + 1
+    f = Frame(900, 290, (0, last), (0, 1), "training step", "learning rate (× 0.001)", 40, 4, 4)
+    f.line([(s[0], s[2] * 1000) for s in log["steps"]], BLUE)
+    f.b += text(f.x(last * 0.45), f.y(0.8), "a short warm up, then slower and slower", 14)
+    f.save("lr-schedule", "The learning rate rises for a short time and then falls slowly")
+
+
+def loss_curve():
+    log, ev = read("base"), read("eval")["loss"]
+    last = log["evals"][-1][0]
+    f = Frame(900, 420, (0, last), (3, 8), "training step", "loss (lower is better)", 170, 4, 5)
+    f.line([(e[0], e[1]) for e in log["evals"]], BLUE)
+    f.line([(e[0], e[2]) for e in log["evals"]], ORANGE)
+    t, v = log["evals"][-1][1:3]
+    f.end_label(last, v, ORANGE, "validation", 0)
+    f.end_label(last, t, BLUE, "training", 12)
+    for key, label in [("random guess", "random guessing"), ("single token counts", "counting single tokens"), ("pair counts", "counting pairs")]:
+        f.b += line(f.x(0), f.y(ev[key]), f.x(last), f.y(ev[key]), "#8a8a8a", 1.5, 'stroke-dasharray="5 5"')
+        f.b += text(f.x(last) - 6, f.y(ev[key]) - 8, f"{label} ({ev[key]:.2f})", 13, GREY, "end")
+    f.save("loss-curve", "Training and validation loss of the model, with simple baselines")
+
+
+def overfit():
+    log = read("overfit")["evals"]
+    last = log[-1][0]
+    top = math.ceil(max(e[2] for e in log))
+    f = Frame(900, 380, (0, last), (0, top), "training step", "loss (lower is better)", 150, 4, top)
+    f.line([(e[0], e[1]) for e in log], BLUE)
+    f.line([(e[0], e[2]) for e in log], ORANGE)
+    f.end_label(last, log[-1][1], BLUE, "training")
+    f.end_label(last, log[-1][2], ORANGE, "validation")
+    best = min(log, key=lambda e: e[2])
+    f.dot(best[0], best[2], ORANGE)
+    f.b += text(f.x(best[0]) + 4, f.y(best[2]) + 24, f"best point: stop here (step {best[0]})", 14)
+    f.save("overfitting", "Validation loss gets worse while training loss keeps falling")
+
+
+def sft_result():
+    r = read("eval")["instructions"]
+    b = text(40, 38, "Did the answer match the request? 25 requests of each kind, in wordings the model never saw", 16, weight=600)
+    y = 66
+    for kind in ["question", "shout", "dialogue", "statement"]:
+        b += text(40, y + 31, kind, 15)
+        for m, color, name in [("base", "#999999", "base model"), ("chat", BLUE, "fine tuned")]:
+            v = sum(ok for _, check, _, ok in r[m]["samples"] if check == kind)
+            b += text(236, y + 17, name, 14, GREY, "end") + rect(250, y, max(3, v * 22), 22, color, r=4)
+            b += text(250 + max(3, v * 22) + 10, y + 17, f"{v} of 25", 14)
+            y += 26
+        y += 16
+    save("sft-results", 900, y + 6, "The fine tuned model follows most requests, the base model almost none", b)
+
+
+# ---------------------------------------------------------------- pictures that need the trained model
+
+def model_pictures(tok):
+    import torch
+    from generate import load
+    from quantize import dequantize, quantize
+    from model import rotate
+    model = load("checkpoints/base.pt", "cpu")
+
+    # 1. animated next token prediction, always taking the top choice after the first few words
+    ids, frames = tok.encode("Once upon a time there was a"), []
+    torch.manual_seed(1)
+    for _ in range(8):
+        with torch.no_grad():
+            p = model(torch.tensor([ids]))[0][0, -1].softmax(-1)
+        best = p.topk(5)
+        pick = best.indices[torch.multinomial(best.values, 1)].item()
+        frames.append((list(ids), best.indices.tolist(), best.values.tolist(), pick))
+        ids = ids + [pick]
+    step, b = 1.8, ""
+    total = step * len(frames)
+    for k, (now, top, probs, pick) in enumerate(frames):
+        g, x, y = "", 40, 66
+        for q, i in enumerate(now + [pick]):
+            s = show(tok, i)
+            w = len(s) * 9.1 + 14
+            if x + w > 860:
+                x, y = 40, y + 42
+            g += chip(x, y - 24, s, ORANGE if q == len(now) else BLUE, w)[0]
+            x += w + 5
+        for r, (i, pr) in enumerate(zip(top, probs)):
+            yy = 172 + r * 34
+            g += text(190, yy + 16, show(tok, i), 15, anchor="end", mono=True, weight=700 if i == pick else 400)
+            g += rect(204, yy, max(2, pr * 560), 22, ORANGE if i == pick else BLUE, r=4)
+            g += text(204 + max(2, pr * 560) + 10, yy + 16, f"{pr * 100:.0f}%", 14)
+        b += during(k * step, (k + 1) * step, total, g, rest=1 if k == len(frames) - 1 else 0)
+    b = text(40, 158, "Top 5 guesses for the next token", 14, GREY) + b
+    b += text(40, 366, "These are real guesses from the model trained in this post.", 14, GREY)
+    save("next-token", 900, 388, "The model guesses the next token again and again", b)
+
+    # 2. temperature
+    start = tok.encode("She opened the door and saw a")
+    with torch.no_grad():
+        logits = model(torch.tensor([start]))[0][0, -1]
+    top = logits.topk(6).indices.tolist()
+    b = text(40, 36, "She opened the door and saw a ...", 16, weight=600)
+    for k, (t, note) in enumerate([(0.3, "careful"), (0.8, "balanced"), (1.5, "wild")]):
+        x0, p = 40 + k * 285, (logits / t).softmax(-1)
+        b += text(x0, 68, f"temperature {t}", 15, weight=600) + text(x0 + 122, 68, note, 14, GREY)
+        for r, i in enumerate(top):
+            pr, y = p[i].item(), 86 + r * 32
+            b += text(x0 + 78, y + 15, show(tok, i), 13, anchor="end", mono=True) + rect(x0 + 86, y, max(2, pr * 130), 20, BLUE, r=4)
+            b += text(x0 + 86 + max(2, pr * 130) + 7, y + 15, f"{pr * 100:.0f}%" if pr >= 0.005 else "<1%", 13)
+    save("temperature", 900, 300, "The same guesses at three temperatures", b)
+
+    # 3. real attention map, averaged over heads, for the block that looks least at the first token
+    sent = tok.encode("The little girl took her basket and ran to her mother")
+    with torch.no_grad():
+        x = model.embed(torch.tensor([sent]))
+        T, maps = len(sent), []
+        cos, sin = model.cos[:T], model.sin[:T]
+        for bl in model.blocks:
+            q, kk, _ = bl.attention.qkv(bl.norm1(x)).chunk(3, -1)
+            q, kk = [rotate(v.view(1, T, model.cfg.heads, -1).transpose(1, 2), cos, sin) for v in (q, kk)]
+            s = q @ kk.transpose(-2, -1) / q.shape[-1] ** 0.5
+            s = s.masked_fill(torch.triu(torch.ones(T, T, dtype=torch.bool), 1), float("-inf")).softmax(-1)[0]
+            maps.append(s)
+            x = bl(x, cos, sin)
+    layer = min(range(len(maps)), key=lambda i: maps[i][:, 1:, 0].mean().item() + maps[i].diagonal(dim1=-2, dim2=-1).mean().item())
+    m = maps[layer].mean(0)
+    c, x0, y0 = 34, 150, 112
+    b = text(40, 34, f"Real attention in block {layer + 1} of the trained model (average of all heads)", 16, weight=600)
+    for r in range(T):
+        b += text(x0 - 10, y0 + r * c + 22, show(tok, sent[r]), 13, anchor="end", mono=True)
+        b += text(0, 0, show(tok, sent[r]), 13, mono=True, extra=f'transform="translate({x0 + r * c + 12} {y0 - 8}) rotate(-45)"')
+        for q in range(T):
+            v = m[r, q].item()
+            b += rect(x0 + q * c, y0 + r * c, c - 2, c - 2, BLUE if q <= r else "#f4f4f4", r=3, extra=f'fill-opacity="{n(0.04 + 0.96 * min(1, v / 0.6)) if q <= r else 1}"')
+    xx = x0 + T * c + 40
+    b += text(xx, y0 + 20, "How to read it", 15, weight=600)
+    for k, s in enumerate(["Pick a row. That token is", "the one being processed.", "Dark cells are the tokens", "it is paying attention to."]):
+        b += text(xx, y0 + 46 + k * 22, s, 14, GREY)
+    save("attention-map", 900, y0 + T * c + 26, "Attention weights from the trained model", b)
+    print("attention map block", layer + 1)
+
+    # 4. embedding lookup
+    word = " little"
+    i = tok.encode(word)[0]
+    v = model.embed.weight[i, :14].tolist()
+    big = max(abs(a) for a in v)
+    b = chip(40, 98, word.replace(" ", "␣"), BLUE)[0] + line(134, 115, 168, 115, GREY, 1.5, 'marker-end="url(#a)"')
+    b += text(200, 120, str(i), 17, anchor="middle", mono=True, weight=600) + line(228, 115, 262, 115, GREY, 1.5, 'marker-end="url(#a)"')
+    for r in range(7):
+        hit = r == 3
+        for q in range(14):
+            a = v[q] if hit else model.embed.weight[i + r - 3, q].item()
+            b += rect(280 + q * 34, 12 + r * 30 + 2, 32, 26, BLUE if a > 0 else ORANGE, r=3,
+                      extra=f'fill-opacity="{n((0.15 + 0.75 * min(1, abs(a) / big)) * (1 if hit else 0.35))}"')
+        b += text(768, 12 + r * 30 + 20, f"row {i + r - 3}", 13, INK if hit else GREY, weight=600 if hit else 400)
+    b += rect(276, 100, 482, 34, "none", INK, 6, 'stroke-width="2"')
+    b += text(40, 252, f"The embedding table: {tok.vocab_size:,} rows, one per token, with {model.cfg.dim} numbers in each row. Only 14 are drawn here.", 14, GREY)
+    save("embedding", 900, 276, "A token id picks one row from the embedding table", b)
+
+    # 5. quantization: real weights on a number line
+    w = model.blocks[0].attention.qkv.weight[:1].detach()
+    span = w.abs().max().item()
+    X = lambda a: 450 + a / span * 380
+    b = ""
+    for k, (bits, label) in enumerate([(None, "32 bit: any value is allowed"), (4, "4 bit: only 15 values"), (2, "2 bit: only 3 values")]):
+        y = 66 + k * 78
+        vals = w if bits is None else dequantize(*quantize(w, bits))
+        b += text(70, y - 24, label, 15, weight=600) + line(70, y, 830, y, "#cccccc", 1.5)
+        for a in vals[0, :60].tolist():
+            b += f'<circle cx="{n(X(a))}" cy="{y}" r="5" fill="{BLUE}" fill-opacity="0.45"/>'
+    b += text(70, 262, "60 real weights from the trained model. With fewer bits, many of them land on the same value.", 14, GREY)
+    save("quantization", 900, 284, "Weights rounded to fewer and fewer allowed values", b)
+
+
+def main():
+    OUT.mkdir(exist_ok=True)
+    tok = Tokenizer.load("data/tokenizer.json")
+    tokenize(tok), bpe(tok), shift(tok), attention(), mask(), rope(), block(), logloss(), descent(), sft_mask(tok), kv_cache()
+    if "--concepts" not in sys.argv:
+        lr_compare(), schedule(), overfit(), loss_curve(), sft_result(), model_pictures(tok)
+    print(len(list(OUT.glob("*.svg"))), "pictures")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,1248 @@
+{
+ "loss": {
+  "random guess": 7.6246189861593985,
+  "single token counts": 6.375528929067845,
+  "pair counts": 4.48024369356148,
+  "our model": 3.6096898569187648
+ },
+ "instructions": {
+  "base": {
+   "followed": 0,
+   "stopped": 0,
+   "samples": [
+    [
+     "Could you ask me a question?",
+     "question",
+     "?\"\n\n\"Nay, that's the law and the man's eyebrow,\" said the President. \"I don't say that he will tell you; you're sure that you will not say to you, and let your back back to me.\"\n\n\"I will tell you,\" replied the man, in a low voice, \"that I am very",
+     false
+    ],
+    [
+     "Could you ask me a question?",
+     "question",
+     "?\"\n\n\"Which?\" asked F.\n\n\"I'm a chance to say,\" said Turnbull. \"I have the greatest advice to make his own. He does not, if you would be afraid of him.\"\n\n\"I am an injured to you,\" said Turnbull, with a smile, \"the more I am here.\"\n\n\"I am afraid that",
+     false
+    ],
+    [
+     "Could you ask me a question?",
+     "question",
+     "?\"\n\n\"Why, then?\" asked the little priest.\n\n\"I am going to go away,\" said the Professor with his heart. \"Do you think of us? What an odd path?\"\n\n\"I don't know what,\" replied Dr. Bull, \"that hasn't seen anybody.\"\n\n\"Where is that?\" asked Syme, stro",
+     false
+    ],
+    [
+     "Could you ask me a question?",
+     "question",
+     " with you!\"\n\n\"Why, yes,\" cried Corkscrew, \"I have the free from the luxurious blessing, and I'll get my cock on. I'll find it, and I'm out in the bow, and I'll have had been patry. I must make you a lamb!\"",
+     false
+    ],
+    [
+     "Could you ask me a question?",
+     "question",
+     " with all my eyes, I think it is to you? - I am sure I am very glad you had not had a hunter me, that I do not know the only thing else in it - but not my heart - and I am sure, that I have not the past, and I will not have been here. We shall see my father for you. I will not tell",
+     false
+    ],
+    [
+     "Write one question, please.",
+     "question",
+     " him, with which he had not been sent forbly on the other side of the carriage. He knew he might have gone off, and his voice was very clever, and that was now henceitated. It was not a man of elegance. His attraction had now been in the world of a woman of his daughter and her husband's, and with",
+     false
+    ],
+    [
+     "Write one question, please.",
+     "question",
+     "ly, it was rather a more sickly, but the tale that seemed to be quite unquestionable, and which was the weather-shutter, and a merely funny meditating, and the pictures on the side of the citter, they were not the most universe, but they were in a ser",
+     false
+    ],
+    [
+     "Write one question, please.",
+     "question",
+     "ly - I suppose, you have a value to say that you are quite harmless. And, my dear, the whole story, which will be in your life - which is the only man's safest. But the wig is no doubt of yours, the only man, in the cook, and the man's face that we will be the best",
+     false
+    ],
+    [
+     "Write one question, please.",
+     "question",
+     " from me, I am not going to see him, and besides his fortune, that he was always taught to be a good account in my life. I could not do it in a manner, but I shall not be introduced to the degree of all the world; and I shall soon ask you to have the same time of my having a bad idea of",
+     false
+    ],
+    [
+     "Write one question, please.",
+     "question",
+     "ly, I believe, of his friends, to be sure, to be, and I am sure. One of the most beautiful people, I shall never forget it, for I dare say that I am so sure, and as he is, I should like to give up a card; and as I do not know, it is not a lucky story. I dare say",
+     false
+    ],
+    [
+     "I would like a question.",
+     "question",
+     "-place was a very young man, and he never had a little of an orn. But when he came to the fence and caused him with the lawlessness of his mile-work, and, in which he had left them, was, he would be a good humour. I was to find him in the world that he was a most",
+     false
+    ],
+    [
+     "I would like a question.",
+     "question",
+     " Highlander, and I am not aer, that you will not have a curious funny public. You may have heard him the truth - and that would be so good as a friend. This is a very good-natured - I have never heard him. You must have heard him, and I could not know him.\"\n\n\"Oh, I should",
+     false
+    ],
+    [
+     "I would like a question.",
+     "question",
+     "ly that he was a gentleman, I think. A long silence that is a new in the law. There is a diplomac of a little man who has given him a deadly a gentleman, and will not my own. I am not so good a man of the policeman. The cabs are quite right. I shall be a man in the road,",
+     false
+    ],
+    [
+     "I would like a question.",
+     "question",
+     "ree, though it was not a cause, that you know, you know, you know, is it not?\"\n\n\"I am not in the least animal.\"\n\n\"No, I am not thinking of that. I have not the idea of it, I cannot ask myself. - You may say you did not know that. - \"\n\n\"No; and you are not",
+     false
+    ],
+    [
+     "I would like a question.",
+     "question",
+     " with yours, you know, you know, if you are not to say you will. It is, I hope, perhaps, what you do?\"\n\n\"I know I am very sorry - you know - I do not know what I did. - You could not bear to have had no answer. - It is a degree to me, to the least one; and I",
+     false
+    ],
+    [
+     "Please write a question for me.",
+     "question",
+     "! it is as much as a man of man, and I am not sorry to be avoided, but I am sure you will never have been a good cause to tell the truth. The truth is about such an unhappy fortune, as the rest of the world of all the country as the matters of man, or what I am, that he will be the",
+     false
+    ],
+    [
+     "Please write a question for me.",
+     "question",
+     " the moment, I am not ready, at all. By this time I have made you the lodge of the stock of her house and the door of her house! But I don't know that I had not a hiligher market - \"\n\n\"Oh, yes, I believe you are, that I never was an angel. I have the",
+     false
+    ],
+    [
+     "Please write a question for me.",
+     "question",
+     "ally, I am not a man, but I can't give up my lords.\"\n\n\"With my pot,\" said Mr. Somerville, \"of course it's more fruit than you please, Mr. Price, by your own, to-morrow, to be happy in the least hour at home. Pray,",
+     false
+    ],
+    [
+     "Please write a question for me.",
+     "question",
+     "?\"\n\n\"I thought I can be too much obliged to have you heard from you, and I am afraid you must think I have been happy to hear what you would. You have been always at this time, and I am sure you may have so much to be at all the luck of my own, which I have never been able to hear, and the most value of your",
+     false
+    ],
+    [
+     "Please write a question for me.",
+     "question",
+     "le was a very materialist. I can do it, indeed. I have only been a man of an old woman, who has been a woman, the concealment, the degree of the family, and of course I have done in this country, as to be connected with such a man! I always know it that I know he has not been",
+     false
+    ],
+    [
+     "Ask me something.",
+     "question",
+     "ly that are the only questioning, it is not very unmoved. We have been obliged to the idols of you, and yet you know that it is to be astonished - \"\n\n\"I am not thinking of it,\" said Syme, in a voice of ship. \"Which will do you about me, and I are going to be a",
+     false
+    ],
+    [
+     "Ask me something.",
+     "question",
+     " me now, my dear, I assure you, I wish you would not have been in your ways. You would not be here.\"\n\n\"I do not mean to be able to tell me,\" replied Mrs. Jennings, \"I hope you were not to be a better way to you; but I am sure I should have not seen him, if I had not been for a few minutes",
+     false
+    ],
+    [
+     "Ask me something.",
+     "question",
+     "ers are unnatural and unfortunate as a man in the world; it is not a deferable, or his being the worst of the earth. He is not the only person who are the world, that he is not the only man who I can tell you. What a man is, I am only a man of man who are a woman who comes",
+     false
+    ],
+    [
+     "Ask me something.",
+     "question",
+     "ning the censuality of the two battle, the baret, was the only one of the Dagda's. He was in a very few days at first, and of all the rest of the fields, and all the place where the Duke had settled the other of a months. They had an idea to be done, and",
+     false
+    ],
+    [
+     "Ask me something.",
+     "question",
+     " Brown was astonishment, and the policeman was a gentleman who had no object. He did not think that the man could have stripped a little and a mere and a policeman, he had somehow of his friend's eyes.\n\nA few words he had gone to him and did not know what he was. It was like a duel, and the",
+     false
+    ],
+    [
+     "Could you shout something?",
+     "shout",
+     " of course, this is why you may be too much more to me than you. I am sure that you would be so kind of manners.\"\n\n\"No, no,\" replied Emma. \"I think, I know what you like to do with a word; but I can hardly believe I do him justify my soul. You will say he will not find it a more dist",
+     false
+    ],
+    [
+     "Could you shout something?",
+     "shout",
+     "?\"\n\n\"Why, you are going to hear?\" asked Syme.\n\n\"I believe,\" said Turnbull, with an impression.\n\n\"Yes,\" said Syme, \"and then I know what sort of thing has come between him.\"\n\n\"What are you going to?\" asked the other in an ugly tone.\n\n\"Oh, I will not tell the thing,\" he said",
+     false
+    ],
+    [
+     "Could you shout something?",
+     "shout",
+     "? - Only that is your name. - Oh! I am not sure I am very sorry I have heard from you.\"\n\n\"No, I have only a great deal of intelligence; and I should bear to think that the person, I am so glad you must go, and if it were not, I am not going to make you better. I do not",
+     false
+    ],
+    [
+     "Could you shout something?",
+     "shout",
+     "ers that I was going to take care of one who had been here, and this was a great deal better than I had no chance to ask for them. And I felt that you wouldn't see the more of them. You know the man who has really a very bad thing, and I believe you had better say than a man. There is a noise, no doubts",
+     false
+    ],
+    [
+     "Could you shout something?",
+     "shout",
+     "?\"\n\n\"I know that,\" said the priest, sternly.\n\n\"I didn't believe,\" said Syme with an eminis. \"I am a man who I can't understand what I can understand. I don't despair. It's that I can have made a fool in a motor-crepic.\"\n\n\"",
+     false
+    ],
+    [
+     "Please write something loud.",
+     "shout",
+     "le - \"\n\n\"Now,\" said Turnbull, \"I am not so angry if you do not be saficed? There is a no one one in the world. The pause I could get it up.\"\n\n\"I don't know,\" said the other, \"without the first thing you know, and I have got the truth of the name.\"\n\n",
+     false
+    ],
+    [
+     "Please write something loud.",
+     "shout",
+     "ly, it was not yet free from the tricket of a man, the departing man was quite shouting in the blazing market; but he saw that that he had in the darkness of a puzzled voice, and a rather sickly voice, in a voice that was a gentleman in the faces like a p",
+     false
+    ],
+    [
+     "Please write something loud.",
+     "shout",
+     ". \"I am afraid you would be a little longer,\" said the man in his worth-hallowed face. \"I do not believe that of the Count of Sunday. I will be a little foolish couple of the collar and the custom of the crowd, and I will call force my cousin's name",
+     false
+    ],
+    [
+     "Please write something loud.",
+     "shout",
+     "lemen, after a public, the most of the Caltsical crabls, was the only men of the Lorder, who were drinking up the Barrick French Red Sunday.\n\nPresently the Empire, who had been the first of the Duke's raspber",
+     false
+    ],
+    [
+     "Please write something loud.",
+     "shout",
+     "\ufffdly to the two men who had been in the housekeeper, and this was the talle-former, the medical stone, and the limbs of the wood. They all came the other little winter, and the other carried it down on to the wall in the back of the lantern and the tree.",
+     false
+    ],
+    [
+     "I would like a shout.",
+     "shout",
+     "ment, I did not like it, and I can say it with the best thing I did. I dare say you can't be sure to find it. I'm sure that's no more about it than I am, but I am very much obliged to you.\"\n\n\"I am sure I'm going to you,\" said the boy, in a low voice. \"I",
+     false
+    ],
+    [
+     "I would like a shout.",
+     "shout",
+     "!\"\n\n\"I wish you were in a devil to see you,\" said Syme, with a low, \"I am glad you must have done in a little way, but I think you will see you!\"\n\n\"And I may have no doubt that I am going to try with your eyes,\" said the other, with a little, \"I think I should not speak of it",
+     false
+    ],
+    [
+     "I would like a shout.",
+     "shout",
+     " Brown, but the cell-scounted inhabitism.\n\n\"I am afraid of you and I do with the President who has a mixed with me,\" he replied, as he spoke.\n\n\"But you can't do that? Don't you mean you,\" said Dr. Bull in a voiceless voice. \"P",
+     false
+    ],
+    [
+     "I would like a shout.",
+     "shout",
+     " from the Clauder was in the President, who was more about the Duke of Exmoor, to the President in the Count Gregory's system of Surtle. He was a man who had a Sunday, and he did not like this, and there could be no doubt of a man who would",
+     false
+    ],
+    [
+     "I would like a shout.",
+     "shout",
+     "ularity, with a man who was daily crawline, leaned upon the shadow of the lioneral mark of the movement of the gazing of his authority. These man who is the black man in the other, and his head was so big that a bunch of the anarch",
+     false
+    ],
+    [
+     "Shout at me.",
+     "shout",
+     " it was that I had no pleasure in wishing your faults, for you, to be acknowledging such a respectable aity of yours, as you have done that I have no doubt. You will have me a very good friend, to the case, that I shall not have you.\"\n\n\"What a young man is there?\" asked Elizabeth",
+     false
+    ],
+    [
+     "Shout at me.",
+     "shout",
+     " with all the delicacy and arose of all this inn, and it is the greatest liftic. I do not understand what I do.\"\n\n\"I am a good man, I am an announce,\" replied Carlo, in a very odd voice.\n\n\"I hope I shall be ashamed of the pork",
+     false
+    ],
+    [
+     "Shout at me.",
+     "shout",
+     " each other, you know, I think, to be sure that you must go with me.\"\n\n\"I have heard of the raspberries!\" exclaimed Turnbull, with a cap. \"He is so!\"\n\n\"And here will you? I am very sorry to fight what you do not know what I mean to do you?\"\n\n\"You are a very pretty girl,\"",
+     false
+    ],
+    [
+     "Shout at me.",
+     "shout",
+     ", you have been so shocking and good-breed, I wouldn't know how to be done for me, but I'm a little about it. I'll tell you, and you'd do it at all.\"\n\n\"Here,\" said Carlo, \"but it's very good, I've never heard it.\"\n\n\"",
+     false
+    ],
+    [
+     "Shout at me.",
+     "shout",
+     "? I am sure you will be so lot on you.\"\n\n\"I dare say you are afraid of you?\"\n\n\"I am quite glad you are ashamed of any means that you have not done.\"\n\n\"Indeed, Miss Smith,\" said Emma, \"they have been offered, and I have been the cousin to be the lower of",
+     false
+    ],
+    [
+     "Say something loud.",
+     "shout",
+     "ly, the whole thing that has happened.\"\n\n\"I am here,\" said the great man with a smile. \"We are gone.\"\n\n\"There is a great way, sir,\" said Turnbull, with a low voice of shape, \"would you think that I am going to. You see, I believe, when you have got you in your mouth, if you would do",
+     false
+    ],
+    [
+     "Say something loud.",
+     "shout",
+     " as the tube, the only man, and the people of the Scotchmen and the Saltants of America, and the Secretary is not a very modern. For half a long time ago to the man, though not only by the train, or any of his own innocence, or in his owner.",
+     false
+    ],
+    [
+     "Say something loud.",
+     "shout",
+     "?\"\n\n\"I do not understand what you mean?\" asked Syme, in the passionate voice of a demanded voice. \"It is a very tugel for a man of a vague. You are not to be a certain square that you are not a mere qualities. You and I will understand you, and your friend, and that will",
+     false
+    ],
+    [
+     "Say something loud.",
+     "shout",
+     "er than the louder-posts, the flame of the grey and terrible sunsets of an uniform, and the terrible man in the stable mood, with a face like the ragged beard. But he had stripped his system-work, which were climbing",
+     false
+    ],
+    [
+     "Say something loud.",
+     "shout",
+     "s of an oddity, indeed, and a man's funny traveller than the Scotchman's moustache. He was not a banker officer, but he didn't mind being a man's face. He was a luxuriant caused, but he would have seen somebody",
+     false
+    ],
+    [
+     "Could you write some dialogue?",
+     "dialogue",
+     "ers are not tolerable to you, and I am much obliged to you for your friends to dance, and are all your variousness to an England.\"\n\n\"I am sorry to call a man in the least of the size which I am, and I am annoyed and astonishment. I am sure she will be asleep upon",
+     false
+    ],
+    [
+     "Could you write some dialogue?",
+     "dialogue",
+     " to be sure, you would not have been in it. Mr. Govern has been very much in the motive of the degree, and you would not be so kind as to me.\"\n\n\"I am a very good opinion of Mr. Spencer will, or I shall be very glad to understand. I am sure I am very likely to have been",
+     false
+    ],
+    [
+     "Could you write some dialogue?",
+     "dialogue",
+     "! Come on!\"\n\n\"What the place is, that? Go up the other side of the garden! I can't do it,\" said the little Red Hal; \"I think you should have been tired of it?\"\n\n\"Yes,\" said the little Jackal, \"and why you have got a bit of the world to be in the world. But",
+     false
+    ],
+    [
+     "Could you write some dialogue?",
+     "dialogue",
+     " Brown's puzzle is a big one to the cage. He is a shop, and it's a naked fer, is a pasture. He says he is a man. But he is a wine.\"\n\n\"Then, you can't like the matter,\" said Syme, with a face of his leap. \"I'",
+     false
+    ],
+    [
+     "Could you write some dialogue?",
+     "dialogue",
+     "?\"\n\n\"I am sure,\" replied Elinor, with an opposite imprudence.\n\n\"I have not been a good deal with all the world, however,\" said she, \"why do you think it so? I am sure that you had no object.\"\n\n\"Ah! I am not sure you would never bear to have many other friends. It was not",
+     false
+    ],
+    [
+     "Let someone speak.",
+     "dialogue",
+     " me, I am sure, that I have notion to go along with you. I am sure I am much better to do for me, my dear. I am sure you are so loud, that I can't help him; I know you know, and he'll be a little pack of castleb. You are not to leave me.\"\n\n\"I will",
+     false
+    ],
+    [
+     "Let someone speak.",
+     "dialogue",
+     " Brown's astonishment, but it's a very terrible place, like a word, and a sharp shape on the side of the table, which was just as funny as it did. He looked at him as he spoke, but not with a mile.\n\n\"What the more has happened?\" asked Bull, with a very soft",
+     false
+    ],
+    [
+     "Let someone speak.",
+     "dialogue",
+     "us I had all this time of my being a hint of my own, and I never thought of it. I'd never bask it. I am sure you would be glad to do so - it would be no dance of it, and you will be so pleased with me. My love, I am quite glad to think that she will, as you do it, that I",
+     false
+    ],
+    [
+     "Let someone speak.",
+     "dialogue",
+     "?\"\n\n\"I am sure you must be in the world, and I am very sorry to have had the time to be married, if I had seen it in a house with you. The harp was now. I was not the first. I am sure I should like to be of a basket; for it is a pier with a kind of man, I have nothing",
+     false
+    ],
+    [
+     "Let someone speak.",
+     "dialogue",
+     " Mr. Talbot! - but I have not a number of hiss, and it is very different to me. But, my dear, my dear, that he is the most elegant. I think you are an envirct man, to give you every body who have an indiformation; and I can't think it to be happy in the",
+     false
+    ],
+    [
+     "I would like a line of dialogue.",
+     "dialogue",
+     "ers are all the things that the world is not the more a madder than that of that shade of the world. We are not, for you, in the machine, and the most wildly people ashamed of that.\"\n\n\"I think,\" said the Professor, \"but I must tell you. We have made a lunting in a motive",
+     false
+    ],
+    [
+     "I would like a line of dialogue.",
+     "dialogue",
+     "ers me to be a hotel of the Sevens. If you are in the Comrade, I am a very young man, and the priest would do something to make your views.\"\n\nEvan did not seem to have the whole difference in the world who had not come to the cell-room. The shade of the priest's m",
+     false
+    ],
+    [
+     "I would like a line of dialogue.",
+     "dialogue",
+     "ly this time this man went on. \"I am going to tell you that the world.\"\n\n\"I am very glad,\" said James Turnbull.\n\n\"All the fifty people are the most statue and the man, and then I see he will find the fact that is the age. If he is the one man, he isn't so much",
+     false
+    ],
+    [
+     "I would like a line of dialogue.",
+     "dialogue",
+     "ments are not the last inexployed to me. But I cannot have any difficulty that you must have been out of the night, and I have a good deal of it. You will not be faint, if you will be so good, for you, for it is to be a little penetration, and yet it is not the least your father in",
+     false
+    ],
+    [
+     "I would like a line of dialogue.",
+     "dialogue",
+     "orm of all the tilt and not solid, the flew out of the earth. One of this earth I had just found the universe, and the chance of the world, with that stiffening and the lamp. The Secretary is a man. The Secretary has turned out, and he isn't",
+     false
+    ],
+    [
+     "Make a character talk.",
+     "dialogue",
+     " her to speak of the rest of her bow. She was at her, and she was determined to give the least annugence of her own desirable attempts, and of course more vanity, of unhappy, of the inconvenience in the various, that she was a little concern of her own.\n\n\"A",
+     false
+    ],
+    [
+     "Make a character talk.",
+     "dialogue",
+     " the rate of the palace was spring with a certain muture in which the symbol of the house was, and the rich and darker, a crime was lying with faces. The picture was a dead, rapid and unkindness.\n\n\"I think,\" said the doctor, \"and",
+     false
+    ],
+    [
+     "Make a character talk.",
+     "dialogue",
+     " the man who dos us, like you have to make a hearty. I have a very modest idea of the circumstance I can tell you who is a piano-haired, and a man of a man of the good-happy to you. If I do not know whether he is not a man who have thought his life.\"\n\n\"I don'",
+     false
+    ],
+    [
+     "Make a character talk.",
+     "dialogue",
+     "ly, if you are a very good-natured fellow, I am afraid, to be sure.\"\n\n\"Oh! no! - but you will have a good deal of me! - Oh, I will do it, and I am very sorry to say, and you will be so pretty, and you'd go away. But there is no use in yourselves, I know",
+     false
+    ],
+    [
+     "Make a character talk.",
+     "dialogue",
+     " him to be a man of the name of an injury.\n\n\"Do you think, sir,\" said Mr. Winthrop, \"at any one of those duelling the world to you, of the world. You may have any sort of way to be so much more than the world. I dare say that you will be a good place, my name",
+     false
+    ],
+    [
+     "Please give me dialogue.",
+     "dialogue",
+     "ins of that, I suppose, is the only two carriages, and of being out of the other room.\"\n\n\"Yes, it is a little pity,\" said Turnbull, \"we are not a pity that I can have been shocked. I must know it now, and that is all the world. It is not a serious thing, but it is not",
+     false
+    ],
+    [
+     "Please give me dialogue.",
+     "dialogue",
+     " me to have a good many hots, for you, willing me to the fate of the mine. I have not one of these things, he is a valuable essential; and I have no doubt in the world, as you are, for my time, as you don't know - \"\n\n\"Why, I hope, I don'",
+     false
+    ],
+    [
+     "Please give me dialogue.",
+     "dialogue",
+     " with a good rational cottage, my cease, and all my trapes; for, my dear, be the only thing I was, I was always forget. I was not much obliged to you. I have never been so much obliged to you for my opinion. I am very glad to have my goodness, and you know, my dear, and",
+     false
+    ],
+    [
+     "Please give me dialogue.",
+     "dialogue",
+     "ularity, I shall never have the name of a man, but what I think, like that of an inex is, the most value of the Prince. I have been sentiment; he will be in a captive thing, which, as you are, from the reverse of the man to the lower - the litest man",
+     false
+    ],
+    [
+     "Please give me dialogue.",
+     "dialogue",
+     ", I have been alone, that I have been happy to see the house, and I have been thinking that I will be very well. I can tell you what you please; and, as to say, that you are to the young man of a woman, that I can not tell you, and I have it. . Now, I do not want to you. Their friend,",
+     false
+    ],
+    [
+     "Could you describe something?",
+     "statement",
+     "!\"\n\n\"Not at the same time, I know it is, too,\" said Sir Arthur, \"and that's his mistress's hand to his hundred mouths, and he'd have a very little of a gentleman's boy and the good temptation of the Scene - and all that is to be very captain's;",
+     false
+    ],
+    [
+     "Could you describe something?",
+     "statement",
+     "!\"\n\n\"And you know what you are going to be going, Mr. Grant, who can leave you to do it. Come on. And you have seen him?\"\n\n\"I don't know what he said,\" said Bell. \"I don't know what you mean to.\"\n\n\"You know the word I did not know him,\" said the woman,",
+     false
+    ],
+    [
+     "Could you describe something?",
+     "statement",
+     "?\"\n\n\"I am not at all confidence,\" replied the man in a voice, \"excceeding - \"\n\n\"Why,\" said MacIan, \"I am the same. I have some reason to say that I have been a bad heart or even in the world. We are quite well, but I do not know that I am not the better, and if it is",
+     false
+    ],
+    [
+     "Could you describe something?",
+     "statement",
+     "osedly, it seems to me so, that you have been in the way, I am a very good fortune, to be sure; and you will not like it. You will be very glad to do what a party of your being out of your life, and I am sure you were to have any reason to do it. I am glad to see you, I must tell you",
+     false
+    ],
+    [
+     "Could you describe something?",
+     "statement",
+     " Brown is funny than mine, but the priest had not his own. He is a mere glance that he is rather a man who is a man like a deep; and I don't think of that.\"\n\n\"I wish,\" said the man in his eyes. \"I have no doubt that the mildest that is the last man in the streets is as",
+     false
+    ],
+    [
+     "Write a simple sentence.",
+     "statement",
+     " of the bats, the first-twenty, was one of the balcony of the star of the lazy man's arms, a long clot of the labour, and a little piece of panelics was full of a row of tail on the side of the wall.\n\n\"I know",
+     false
+    ],
+    [
+     "Write a simple sentence.",
+     "statement",
+     "?\"\n\n\"That is the customer of the President,\" said the Colonel. \"You are quite good man, I want to hear you know what you like the cards? Come on, I am not quite fond of the luck. You are a little, but you will have a snow to me. Comrade Gregory and Com",
+     false
+    ],
+    [
+     "Write a simple sentence.",
+     "statement",
+     " after this, in the other, with a sort of animals, he was a free clock of the bombs, a merely nervous bird. He had a sort of man who was a man who was in the birds in the public and the white man, as he had strode away. He had astonished",
+     false
+    ],
+    [
+     "Write a simple sentence.",
+     "statement",
+     "ers were there, however, and the others all seemed to be called, with a kind of his acknowledgard. Mr. Woodhouse was quite acknowledged to her; he was astonished, and that she was not going into the side of the Park, he had a little more than she had been so false.\n\n\"You are very much",
+     false
+    ],
+    [
+     "Write a simple sentence.",
+     "statement",
+     " with a lower eyes which he is not so much carded with the burst of the gravels.\n\n\"I am sure,\" he said, \"it is an anarchist. I am quite mistaken. I am a little shocked, and I am going to hear. I am a shocking falsehood, which is the",
+     false
+    ],
+    [
+     "I would like a description.",
+     "statement",
+     "ly my sister I should not be sure of nothing but my own. With all my own, I suppose, it is all that I have made a good. I am sure that I am sorry to tell me, if you could not be at all to marry for me. I am afraid you should have a good thing, for your mind is just as much as I have been used to",
+     false
+    ],
+    [
+     "I would like a description.",
+     "statement",
+     "ly I am as a very mild-warter, I am sure. But I have been so glad to be the best to say of your opinion of it. I am so much sorry for it, and I must, I have been happy in my own. And I have found it in my life, I assure you of your affection, that your own goodness will be very good",
+     false
+    ],
+    [
+     "I would like a description.",
+     "statement",
+     " Syme thought of some sort of authority which I must say, in this deform, but I do not know the cards. I may be a falsegilities for me. I am a very great jourage. I am a little inhervisible lamp. There is a new false-path, and my heart was",
+     false
+    ],
+    [
+     "I would like a description.",
+     "statement",
+     " Brown was a chance of authority. He was no one of those who are so good, but no magicine could not be less than to. He is the reason of a hundred or the truth. He has not been in a degree of the men who had done so long. We must have been a man of the murder of the",
+     false
+    ],
+    [
+     "I would like a description.",
+     "statement",
+     "! Mr. Knightley! - You have a great deal of heart. I never have been in the world, but I suppose, my dear Emma, I had not seen him at the end of his having been the way of getting to my father; and that I shall not be sure of you and I shall be able to have the good and creature in my life. Mr. Knightley",
+     false
+    ],
+    [
+     "Please describe what happened.",
+     "statement",
+     "ners of the weather and the celestals of the English children, they saw something in a vague and virgar, like a caffic star. Theiracity of the two men were staring at them, the snow in the luxuries of the whole world. They were the fish that they would come",
+     false
+    ],
+    [
+     "Please describe what happened.",
+     "statement",
+     " Brown's name is a pantom of Pond. These of the Sunday had made a nervous taste. He was a furrow. The tall man's eyes were broken by the barrel-capes. He saw the black sharp windows of the couries, as if the trap-",
+     false
+    ],
+    [
+     "Please describe what happened.",
+     "statement",
+     " Brown could not have felt that something else might have been less than any other motive deferable from anarchs and of the duel.\n\n\"I will tell you,\" he said, \"when he is the only people that we have been able to try to stop up and shot all the same. I think I have a sort of thing that",
+     false
+    ],
+    [
+     "Please describe what happened.",
+     "statement",
+     "rously they had come to do.\n\n\"I am the very fine barbarian,\" said the man in a voice, \"I'm sure, or I'm a good deal of man who has never seen in his life.\"\n\n\"Will you see him?\" asked the Professor. \"It's a rich of it.\"\n\n\"Why, you know?\"",
+     false
+    ],
+    [
+     "Please describe what happened.",
+     "statement",
+     " him, I was not to be the law of the false-coat, and the last of the language has been made up in it.\"\n\n\"Poor Renard!\" cried the lady; \"I have founded the man's pockets; but I did not believe me as yours. I think they had better be more than your",
+     false
+    ],
+    [
+     "Give me a plain sentence.",
+     "statement",
+     "ly you must be seen, I think, if you had better leave you to the wildest of your parents. I can only tell you that I was going to come to you, and tell me that I am so much as to you. You don't do not despise me. I shall not do it all. You can't like to be dying",
+     false
+    ],
+    [
+     "Give me a plain sentence.",
+     "statement",
+     "ments of my duty, which is of my own. His face was the man who did not know what it was. He was the only person who could not be. He was a study for his son, and he did not know what he had been doing. He was a cause, which, that he was a good-natured man.\n\n\"You are",
+     false
+    ],
+    [
+     "Give me a plain sentence.",
+     "statement",
+     "ly, there is nothing in the world, in a kind of harmless laughter of lunchy, which is really astonishment. We never know it. We are the same thing in the world, it is a fatigue. It will be a good style to be sure of all that.\"\n\n\"I can't ask for it,\" said",
+     false
+    ],
+    [
+     "Give me a plain sentence.",
+     "statement",
+     ", who had been used to have been in my way. I did not know it, and I must tell you what you did, however, must be ashamed, to the rest of my friends. The old woman has given me a great deal of the neighbourhood, and I have made my mind if you can suspect her, and I have done my word, I believe,",
+     false
+    ],
+    [
+     "Give me a plain sentence.",
+     "statement",
+     "ly I am to be ashamed of my own bench. Gofs, I assure you, the fruit of my own creature is the only person he says, and he is a mountain.\"\n\n\"Are you?\" asked the Professor smiled.\n\n\"I am going to give it a basket,\" said the other. \"I",
+     false
+    ]
+   ]
+  },
+  "chat": {
+   "followed": 89,
+   "stopped": 100,
+   "samples": [
+    [
+     "Could you ask me a question?",
+     "question",
+     "How could you be so?",
+     true
+    ],
+    [
+     "Could you ask me a question?",
+     "question",
+     "How can you be so very?",
+     true
+    ],
+    [
+     "Could you ask me a question?",
+     "question",
+     "Do you think he had a little bun with his mask?",
+     true
+    ],
+    [
+     "Could you ask me a question?",
+     "question",
+     "Are you a punished?",
+     true
+    ],
+    [
+     "Could you ask me a question?",
+     "question",
+     "What is your business of doing?",
+     true
+    ],
+    [
+     "Write one question, please.",
+     "question",
+     "If a man a'n't a man, what is he?",
+     true
+    ],
+    [
+     "Write one question, please.",
+     "question",
+     "Wheel. Who was that huzzaing for Talbot?",
+     true
+    ],
+    [
+     "Write one question, please.",
+     "question",
+     "Who was to be the most unkindness of his being to be such a young man?",
+     true
+    ],
+    [
+     "Write one question, please.",
+     "question",
+     "Talbot's horse, there?",
+     true
+    ],
+    [
+     "Write one question, please.",
+     "question",
+     "How was that all the party to be, and what could be the last evening of their present acquaintance?",
+     true
+    ],
+    [
+     "I would like a question.",
+     "question",
+     "How did you be so wise?",
+     true
+    ],
+    [
+     "I would like a question.",
+     "question",
+     "Thank you, sir, and I should like to tell you, for my second was, my dear I was at the last time I met one morning?",
+     true
+    ],
+    [
+     "I would like a question.",
+     "question",
+     "Will you not sit down?",
+     true
+    ],
+    [
+     "I would like a question.",
+     "question",
+     "If I had not come from him, I had all this tower of my bun which I could do.",
+     false
+    ],
+    [
+     "I would like a question.",
+     "question",
+     "What would happen to do with ourselves if there was a year ago, to be sure!",
+     false
+    ],
+    [
+     "Please write a question for me.",
+     "question",
+     "Do not I think he had ate a great deal to be at home?",
+     true
+    ],
+    [
+     "Please write a question for me.",
+     "question",
+     "Would not you be so deceived?",
+     true
+    ],
+    [
+     "Please write a question for me.",
+     "question",
+     "And, pray, if it does not signify - it is, what it is, that the devil dogs?",
+     true
+    ],
+    [
+     "Please write a question for me.",
+     "question",
+     "If he had to be a little account in such a case, what was it had been, how long he wanted to be?",
+     true
+    ],
+    [
+     "Please write a question for me.",
+     "question",
+     "I've got a pity to do it for a thing?",
+     true
+    ],
+    [
+     "Ask me something.",
+     "question",
+     "Burs. Ah! ha! - no - no, - no - oh, - there's no use to you?",
+     true
+    ],
+    [
+     "Ask me something.",
+     "question",
+     "But, indeed, I'm afraid, ma'am?",
+     true
+    ],
+    [
+     "Ask me something.",
+     "question",
+     "And, sir, I'm going to be for the world, if I'm going to set out with the box, we have no more to do with the basket.",
+     false
+    ],
+    [
+     "Ask me something.",
+     "question",
+     "Did you ever see what?",
+     true
+    ],
+    [
+     "Ask me something.",
+     "question",
+     "Was anyone such a lame man?",
+     true
+    ],
+    [
+     "Could you shout something?",
+     "shout",
+     "I'll go down and see that hateful stone in the ribons!",
+     true
+    ],
+    [
+     "Could you shout something?",
+     "shout",
+     "He has paid, and who has not paid, to be sure!",
+     true
+    ],
+    [
+     "Could you shout something?",
+     "shout",
+     "What was the kind of you to do with the young lady!",
+     true
+    ],
+    [
+     "Could you shout something?",
+     "shout",
+     "Landlord. I wonder who knows what a you are, sir?",
+     false
+    ],
+    [
+     "Could you shout something?",
+     "shout",
+     "How much wonder what a funny it was to me!",
+     true
+    ],
+    [
+     "Please write something loud.",
+     "shout",
+     "He had no objection to him with the mental change!",
+     true
+    ],
+    [
+     "Please write something loud.",
+     "shout",
+     "I have no other question to do with her; she will hear me, and what could it be?",
+     false
+    ],
+    [
+     "Please write something loud.",
+     "shout",
+     "But, I'm not a little patience, for I'm afraid, I'm sure, for I'm Mabel, - I'll be mum!",
+     true
+    ],
+    [
+     "Please write something loud.",
+     "shout",
+     "Sir Farmer (carcely a stroke his chief Zooks) - hey?",
+     false
+    ],
+    [
+     "Please write something loud.",
+     "shout",
+     "But all at once, in the midst of their eating, there stood a scratching at the door and a pantry, 'Don't you think!",
+     true
+    ],
+    [
+     "I would like a shout.",
+     "shout",
+     "Farm. And so excellent a man of his being in such a respect!",
+     true
+    ],
+    [
+     "I would like a shout.",
+     "shout",
+     "Turnbull, with a queerness, he was lifting up and ran, and square, and he looked like a great joy.",
+     false
+    ],
+    [
+     "I would like a shout.",
+     "shout",
+     "So unworthy people, who have seen in such weather!",
+     true
+    ],
+    [
+     "I would like a shout.",
+     "shout",
+     "How long a man like you to be!",
+     true
+    ],
+    [
+     "I would like a shout.",
+     "shout",
+     "What a blessing to die, threw up, and huzzaing for me!",
+     true
+    ],
+    [
+     "Shout at me.",
+     "shout",
+     "Why, this's the customers!",
+     true
+    ],
+    [
+     "Shout at me.",
+     "shout",
+     "And how little he knows himself!",
+     true
+    ],
+    [
+     "Shout at me.",
+     "shout",
+     "Don't you know, if you weren't to be so joyful ashum as you can't come!",
+     true
+    ],
+    [
+     "Shout at me.",
+     "shout",
+     "For the creature, in the middle of their eating, there came a watchful look!",
+     true
+    ],
+    [
+     "Shout at me.",
+     "shout",
+     "Wheel. (aside). I am so giddy!",
+     true
+    ],
+    [
+     "Say something loud.",
+     "shout",
+     "I am sure, by the word, how long will you be!",
+     true
+    ],
+    [
+     "Say something loud.",
+     "shout",
+     "Cole's come!",
+     true
+    ],
+    [
+     "Say something loud.",
+     "shout",
+     "But she must have been so deceived!",
+     true
+    ],
+    [
+     "Say something loud.",
+     "shout",
+     "Their philosophy and the other, the little Jackal was running up and down there!",
+     true
+    ],
+    [
+     "Say something loud.",
+     "shout",
+     "Fred. Who would not have done so many a thing!",
+     true
+    ],
+    [
+     "Could you write some dialogue?",
+     "dialogue",
+     "\"I am quite sure that you are quite different from me,\" said he.",
+     true
+    ],
+    [
+     "Could you write some dialogue?",
+     "dialogue",
+     "\"And who is this the matter?\" asked the other, who was speaking to the other in the world.",
+     true
+    ],
+    [
+     "Could you write some dialogue?",
+     "dialogue",
+     "\"Yes,\" said the little Jackal, \"I'll show you here.\"",
+     true
+    ],
+    [
+     "Could you write some dialogue?",
+     "dialogue",
+     "\"I am sorry to find it?\" said Mrs.",
+     true
+    ],
+    [
+     "Could you write some dialogue?",
+     "dialogue",
+     "\"Where are you doing in the world?\"",
+     true
+    ],
+    [
+     "Let someone speak.",
+     "dialogue",
+     "\"If you like to think it,\" said the Professor, \"I am a police policeman.",
+     true
+    ],
+    [
+     "Let someone speak.",
+     "dialogue",
+     "\"But, sir,\" said he, \"I am not a good word of his being to be a good-natured man.",
+     true
+    ],
+    [
+     "Let someone speak.",
+     "dialogue",
+     "\"Yes,\" said Syme, \"that is not the question, you know.\"",
+     true
+    ],
+    [
+     "Let someone speak.",
+     "dialogue",
+     "\"What is the matter?\" said the tree, loudly.",
+     true
+    ],
+    [
+     "Let someone speak.",
+     "dialogue",
+     "\"Don't you know who, dear?\"",
+     true
+    ],
+    [
+     "I would like a line of dialogue.",
+     "dialogue",
+     "\"What is the matter?\" he said, with an agitation.",
+     true
+    ],
+    [
+     "I would like a line of dialogue.",
+     "dialogue",
+     "\"I do not mean to be heard,\" said he, \"that it is the fatalue of the Elegant.\"",
+     true
+    ],
+    [
+     "I would like a line of dialogue.",
+     "dialogue",
+     "\"You say I'm quite right,\" he said, with a tiny fippy.",
+     true
+    ],
+    [
+     "I would like a line of dialogue.",
+     "dialogue",
+     "\"Oh, I'm afraid she can't stand here, and I'll go myself out, and take it up.",
+     true
+    ],
+    [
+     "I would like a line of dialogue.",
+     "dialogue",
+     "\"I am sure you are so,\" said the priest patiently, \"but I must be as good as you please.\"",
+     true
+    ],
+    [
+     "Make a character talk.",
+     "dialogue",
+     "\"I don't think it's true,\" said the little Jackal.",
+     true
+    ],
+    [
+     "Make a character talk.",
+     "dialogue",
+     "\"My mother is,\" said Marianne, \"that to be the same with whom I am sure she can have been happy.\"",
+     true
+    ],
+    [
+     "Make a character talk.",
+     "dialogue",
+     "\"This is quite the least,\" he said, \"what do you mean?\"",
+     true
+    ],
+    [
+     "Make a character talk.",
+     "dialogue",
+     "\"Will you see what I hold in your country?\" said Sir Arthur.",
+     true
+    ],
+    [
+     "Make a character talk.",
+     "dialogue",
+     "\"One of the Sucklings,\" said Mr.",
+     true
+    ],
+    [
+     "Please give me dialogue.",
+     "dialogue",
+     "\"I hope you will find out my heart,\" said he, \"I don't think that I can make a fool.\"",
+     true
+    ],
+    [
+     "Please give me dialogue.",
+     "dialogue",
+     "\"I have no chocolate, I think, you are not so much obliged to you.\"",
+     true
+    ],
+    [
+     "Please give me dialogue.",
+     "dialogue",
+     "\"Did you ever hear of him?\"",
+     true
+    ],
+    [
+     "Please give me dialogue.",
+     "dialogue",
+     "\"You are not quite wrong, Miss Fairfax; but what are you thinking of? - Miss Bates is not so great as possible?\"",
+     true
+    ],
+    [
+     "Please give me dialogue.",
+     "dialogue",
+     "\"I'm afraid this is,\" said Flambeau, \"how couldn't be an old woman's a man.\"",
+     true
+    ],
+    [
+     "Could you describe something?",
+     "statement",
+     "It was the only one, on the side of the water, and the fantastic man with the great shadow and he got a pail, - he had gone on a tree.",
+     true
+    ],
+    [
+     "Could you describe something?",
+     "statement",
+     "For the world he had come from him, and he was not afraid of being expected to be of the Sucklings.",
+     true
+    ],
+    [
+     "Could you describe something?",
+     "statement",
+     "I shall not say to you what I will give you a friend.",
+     true
+    ],
+    [
+     "Could you describe something?",
+     "statement",
+     "It is not such a riddle of language for a week ago.",
+     true
+    ],
+    [
+     "Could you describe something?",
+     "statement",
+     "Syme had led her into the tazey, and he had hatefully to think that he had been bowed from the birds of the park, and he had spent all his name.",
+     true
+    ],
+    [
+     "Write a simple sentence.",
+     "statement",
+     "The little Jackal was very well done, and he looked up and said, 'Shall we join the little Jackal?",
+     false
+    ],
+    [
+     "Write a simple sentence.",
+     "statement",
+     "She was the best thing in the world.",
+     true
+    ],
+    [
+     "Write a simple sentence.",
+     "statement",
+     "Her own happiness was the most unjust.",
+     true
+    ],
+    [
+     "Write a simple sentence.",
+     "statement",
+     "It was not necessary for her to be acquainted with.",
+     true
+    ],
+    [
+     "Write a simple sentence.",
+     "statement",
+     "Anne was a long, and astonishment at the time of the morning, in the line of the middle of the evening of the boy's box, and how he was going on to see anything!",
+     false
+    ],
+    [
+     "I would like a description.",
+     "statement",
+     "His first meditating the gallery which he had fought away from the first time.",
+     true
+    ],
+    [
+     "I would like a description.",
+     "statement",
+     "You will be so very kind to me, but but you may not do it.\"",
+     false
+    ],
+    [
+     "I would like a description.",
+     "statement",
+     "I am sorry to see you and I am to be good.\"",
+     false
+    ],
+    [
+     "I would like a description.",
+     "statement",
+     "Freak, besides, have not a pause, for I am sure I have not the Elliot.",
+     true
+    ],
+    [
+     "I would like a description.",
+     "statement",
+     "They had the puppy to the pipe and the candles.",
+     true
+    ],
+    [
+     "Please describe what happened.",
+     "statement",
+     "She was very good to set all these matters to be spent in their destination.",
+     true
+    ],
+    [
+     "Please describe what happened.",
+     "statement",
+     "Their father was to be taken up to a various divine of his philosophy.",
+     true
+    ],
+    [
+     "Please describe what happened.",
+     "statement",
+     "I will not bear to understand all my friends.",
+     true
+    ],
+    [
+     "Please describe what happened.",
+     "statement",
+     "It is a very great thing to be seen, and I am going to be in town.",
+     true
+    ],
+    [
+     "Please describe what happened.",
+     "statement",
+     "I know that you could not have been too great a connexion.",
+     true
+    ],
+    [
+     "Give me a plain sentence.",
+     "statement",
+     "At last the Duc death, rising and studious, he turned back and went on with a scratch.",
+     true
+    ],
+    [
+     "Give me a plain sentence.",
+     "statement",
+     "What was the matter with all this, and Mr.",
+     true
+    ],
+    [
+     "Give me a plain sentence.",
+     "statement",
+     "Elinor could not have been deceived by any of the whole day, than she had left the cottage, and, before she had been sent for, and, to be the last evening of what her own good old days would do, in the midst of a companion.",
+     true
+    ],
+    [
+     "Give me a plain sentence.",
+     "statement",
+     "You are quite alive, and I am sure you may soon be so very unfoidable.",
+     true
+    ],
+    [
+     "Give me a plain sentence.",
+     "statement",
+     "Her heart was all of her real friend.",
+     true
+    ]
+   ]
+  }
+ },
+ "speed": {
+  "cache": 382.892995448112,
+  "no cache": 39.22657821114813
+ },
+ "quantize": {
+  "32 bit": [
+   21378048,
+   3.6096898569187648
+  ],
+  "8 bit": [
+   5427200.0,
+   3.609702016266299
+  ],
+  "4 bit": [
+   2756608.0,
+   3.625785747044523
+  ],
+  "3 bit": [
+   2088960.0,
+   3.7288148537488053
+  ],
+  "2 bit": [
+   1421312.0,
+   7.160710133297343
+  ]
+ }
+}
