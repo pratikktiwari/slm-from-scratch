@@ -1,6 +1,8 @@
 """Draws every SVG used in the blog. Charts read the real numbers from results/*.json."""
+import array
 import json
 import math
+import random
 import sys
 import textwrap
 from html import escape
@@ -233,6 +235,46 @@ def neural_network():
     b += text(40, 384, "Every line is one weight. A thicker line is a bigger weight, blue is positive and orange is negative.", 14, GREY)
     save("neural-network", 900, 408, "Numbers flow through a small neural network, a guess comes out, the weights change and the next guess is better", b)
     print(f"neural network: guess {guess:.3f} -> {better:.3f}")
+
+
+def batch(tok):
+    data = array.array("H", Path("data/train.bin").read_bytes())
+    context, rows, colors = 8, 4, [BLUE, ORANGE, AQUA, YELLOW]
+    rng, picks = random.Random(5), []
+    while len(picks) < rows:                                   # random pieces, skipping ones that are hard to draw
+        start = rng.randrange(len(data) - context)
+        words = [show(tok, i) for i in data[start:start + context]]
+        apart = all(abs(start - other) > len(data) * 0.1 for other, _ in picks)
+        if apart and max(map(len, words)) <= 9 and "\u21b5" not in "".join(words):
+            picks.append((start, words))
+
+    total, x0, y0, cw, rh = 13, 172, 182, 86, 44
+    right, bottom = x0 + context * cw, y0 + rows * rh
+
+    def fade(body, start):
+        a, z = start / total, (start + 0.5) / total
+        return (f'<g>{body}<animate attributeName="opacity" dur="{total}s" repeatCount="indefinite" '
+                f'keyTimes="0;{a:.4f};{z:.4f};0.97;1" values="0;0;1;1;0"/></g>')
+
+    b = text(40, 36, f"The training data, one long line of {len(data):,} tokens", 15, weight=600)
+    b += rect(40, 52, 820, 26, "#eeeeee", "none", 5)
+    b += text(40, 98, "start", 13, GREY) + text(860, 98, "end", 13, GREY, "end")
+    for r, (start, words) in enumerate(picks):
+        t, color, y = 0.6 + r * 1.3, colors[r], y0 + r * rh
+        mark = 40 + 820 * start / len(data)
+        b += fade(rect(mark - 7, 46, 14, 38, color, "#ffffff", 4, 'stroke-width="2"'), t)
+        row = "".join(chip(x0 + q * cw, y, w, color, cw - 6, rh - 8, 13)[0] for q, w in enumerate(words))
+        slide = (f'<animateTransform attributeName="transform" type="translate" dur="{total}s" repeatCount="indefinite" '
+                 f'keyTimes="0;{(t + 0.4) / total:.4f};{(t + 1) / total:.4f};1" values="0 -24;0 -24;0 0;0 0"/>')
+        b += fade(f"<g>{row}{slide}</g>", t + 0.4)
+    arrow = 'marker-start="url(#a)" marker-end="url(#a)"'
+    b += fade(line(x0, y0 - 16, right - 6, y0 - 16, INK, 1.5, arrow)
+              + text((x0 + right) / 2, y0 - 28, f"context length = {context}: how many tokens are in each piece", 15, anchor="middle", weight=600), 6.2)
+    b += fade(line(x0 - 18, y0, x0 - 18, bottom - 8, INK, 1.5, arrow)
+              + text(x0 - 32, (y0 + bottom) / 2 - 14, "batch size = 4", 15, anchor="end", weight=600)
+              + text(x0 - 32, (y0 + bottom) / 2 + 8, "pieces at once", 14, GREY, "end"), 7.6)
+    b += fade(text(40, bottom + 34, "This example has the shape (4, 8). The real settings are 16 pieces of 256 tokens, so the shape is (16, 256).", 14, GREY), 9)
+    save("batch", 900, bottom + 56, "Random pieces are picked from the training data and stacked into rows: the row length is the context length and the number of rows is the batch size", b)
 
 
 def tokenize(tok):
@@ -670,7 +712,7 @@ def model_pictures(tok):
 def main():
     OUT.mkdir(exist_ok=True)
     tok = Tokenizer.load("data/tokenizer.json")
-    tensor(), gradient(), data_split(), neural_network(), tokenize(tok), bpe(tok), shift(tok), attention(), mask(), rope(), block(), logloss(), descent(), sft_mask(tok), kv_cache()
+    tensor(), gradient(), data_split(), neural_network(), batch(tok), tokenize(tok), bpe(tok), shift(tok), attention(), mask(), rope(), block(), logloss(), descent(), sft_mask(tok), kv_cache()
     if "--concepts" not in sys.argv:
         lr_compare(), schedule(), overfit(), loss_curve(), sft_result(), model_pictures(tok)
     print(len(list(OUT.glob("*.svg"))), "pictures")
