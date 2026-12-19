@@ -2,6 +2,7 @@
 import json
 import math
 import sys
+import textwrap
 from html import escape
 from pathlib import Path
 
@@ -125,6 +126,43 @@ def gradient():
     b += text(x0 - 10, 186, "-0.72", 14, anchor="end", mono=True) + text(710, 258, "+0.01", 14, anchor="middle", mono=True)
     b += text(712, 306, "-0.72 / 0.01 = -72", 16, anchor="middle", weight=600, mono=True)
     save("gradient", 900, 376, "The gradient is the slope of the loss curve at the current weight, which is -72 at the start", b)
+
+
+def data_split():
+    book = Path("data/train.txt").read_text(encoding="utf-8").split("<|endoftext|>")[2]        # Alice in Wonderland
+    lines = textwrap.wrap(" ".join(book.split("\n\n")[1:12]), 70)[:20]                         # 1 line of 20 is 5%
+    x, y, w, lh, gap, total = 40, 62, 540, 17, 34, 8
+
+    def animate(attr, times, values):
+        return (f'<animate attributeName="{attr}" dur="{total}s" repeatCount="indefinite" '
+                f'keyTimes="{times}" values="{values}"/>')
+
+    def fade_in(body, start, end):
+        return f'<g>{body}{animate("opacity", f"0;{start};{end};0.96;1", "0;0;1;1;0")}</g>'
+
+    def fade_out(body, start, end):
+        return f'<g opacity="0">{body}{animate("opacity", f"0;{start};{end};0.96;1", "1;1;0;0;1")}</g>'
+
+    cut = y + 19 * lh + 8.5
+    b = fade_out(text(x, 38, "All the text", 16, weight=600), 0.34, 0.4) + fade_in(text(x, 38, "Split into two parts", 16, weight=600), 0.4, 0.46)
+    b += fade_out(rect(x, y, w, 20 * lh + 14, "#fafafa", "#bdbdbd", 10), 0.3, 0.42)
+    b += fade_in(rect(x, y, w, 19 * lh + 12, TINT[BLUE], BLUE, 10), 0.3, 0.42)
+    for i, s in enumerate(lines[:19]):
+        b += text(x + 16, y + 20 + i * lh, s, 13)
+    last = fade_in(rect(x, cut - 8, w, 30, TINT[ORANGE], ORANGE, 8), 0.39, 0.46) + text(x + 16, y + 20 + 19 * lh, lines[19], 13)
+    move = (f'<animateTransform attributeName="transform" type="translate" dur="{total}s" repeatCount="indefinite" '
+            f'calcMode="spline" keySplines="0 0 1 1;0.4 0 0.2 1;0 0 1 1;0.4 0 0.2 1" '
+            f'keyTimes="0;0.32;0.46;0.96;1" values="0 0;0 0;0 {gap};0 {gap};0 0"/>')
+    b += f'<g transform="translate(0 {gap})">{last}{move}</g>'
+    x2 = animate("x2", "0;0.14;0.26;1", f"{x - 12};{x - 12};{x + w + 12};{x + w + 12}")
+    b += fade_out(f'<line x1="{x - 12}" y1="{cut}" x2="{x + w + 12}" y2="{cut}" stroke="{INK}" stroke-width="2" stroke-dasharray="7 5">{x2}</line>', 0.32, 0.4)
+    labels = ""
+    for yy, color, name, size, use in [(y + 130, BLUE, "Training set (95%)", "4.3 million characters", "The model learns from this."),
+                                       (cut + gap - 12, ORANGE, "Validation set (5%)", "239,000 characters", "Only used for testing.")]:
+        labels += text(x + w + 28, yy, name, 17, weight=600) + text(x + w + 28, yy + 24, size, 14)
+        labels += text(x + w + 28, yy + 45, use, 14, GREY) + rect(x + w + 12, yy - 14, 4, 64, color, r=2)
+    b += fade_in(labels, 0.46, 0.54)
+    save("data-split", 900, 476, "A page of text is cut near the end: the first 95% becomes the training set, the last 5% the validation set", b)
 
 
 def tokenize(tok):
@@ -562,7 +600,7 @@ def model_pictures(tok):
 def main():
     OUT.mkdir(exist_ok=True)
     tok = Tokenizer.load("data/tokenizer.json")
-    tensor(), gradient(), tokenize(tok), bpe(tok), shift(tok), attention(), mask(), rope(), block(), logloss(), descent(), sft_mask(tok), kv_cache()
+    tensor(), gradient(), data_split(), tokenize(tok), bpe(tok), shift(tok), attention(), mask(), rope(), block(), logloss(), descent(), sft_mask(tok), kv_cache()
     if "--concepts" not in sys.argv:
         lr_compare(), schedule(), overfit(), loss_curve(), sft_result(), model_pictures(tok)
     print(len(list(OUT.glob("*.svg"))), "pictures")
