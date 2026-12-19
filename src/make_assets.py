@@ -677,22 +677,38 @@ def model_pictures(tok):
     print("attention map block", layer + 1)
 
     # 4. embedding lookup
-    word = " little"
-    i = tok.encode(word)[0]
-    v = model.embed.weight[i, :14].tolist()
-    big = max(abs(a) for a in v)
-    b = chip(40, 98, word.replace(" ", "␣"), BLUE)[0] + line(134, 115, 168, 115, GREY, 1.5, 'marker-end="url(#a)"')
-    b += text(200, 120, str(i), 17, anchor="middle", mono=True, weight=600) + line(228, 115, 262, 115, GREY, 1.5, 'marker-end="url(#a)"')
-    for r in range(7):
-        hit = r == 3
-        for q in range(14):
-            a = v[q] if hit else model.embed.weight[i + r - 3, q].item()
-            b += rect(280 + q * 34, 12 + r * 30 + 2, 32, 26, BLUE if a > 0 else ORANGE, r=3,
-                      extra=f'fill-opacity="{n((0.15 + 0.75 * min(1, abs(a) / big)) * (1 if hit else 0.35))}"')
-        b += text(768, 12 + r * 30 + 20, f"row {i + r - 3}", 13, INK if hit else GREY, weight=600 if hit else 400)
-    b += rect(276, 100, 482, 34, "none", INK, 6, 'stroke-width="2"')
-    b += text(40, 252, f"The embedding table: {tok.vocab_size:,} rows, one per token, with {model.cfg.dim} numbers in each row. Only 14 are drawn here.", 14, GREY)
-    save("embedding", 900, 276, "A token id picks one row from the embedding table", b)
+    table, i = model.embed.weight.detach(), tok.encode(" little")[0]
+    dim, c, rh, x0, y0 = model.cfg.dim, 34, 32, 246, 110
+    columns = [(x0 + q * c, q) for q in range(10)] + [(x0 + (q + 11.2) * c, dim - 2 + q) for q in range(2)]
+    right, big = columns[-1][0] + c - 3, table[i].abs().max().item() * 0.5
+    b = chip(36, y0 + 2 * rh + 1, "␣little", BLUE, h=28)[0]
+    mid = y0 + 2 * rh + 15
+    b += line(124, mid, 150, mid, GREY, 1.5, 'marker-end="url(#a)"') + text(176, mid + 6, str(i), 17, anchor="middle", mono=True, weight=600)
+    b += line(202, mid, 238, mid, GREY, 1.5, 'marker-end="url(#a)"')
+    both = 'marker-start="url(#a)" marker-end="url(#a)"'
+    b += text((x0 + right) / 2, 32, f"{dim} numbers in each row", 15, anchor="middle", weight=600) + line(x0, 46, right, 46, INK, 1.5, both)
+    gap = x0 + 10 * c + 0.6 * c - 2
+    for x, q in columns:
+        if q < 3 or q >= dim - 2:
+            b += text(x + c / 2 - 1.5, 68, str(q + 1), 13, GREY, "middle")
+    b += text(gap, 68, "...", 15, GREY, "middle", 700)
+    for r in range(5):
+        row, hit, y = i + r - 2, r == 2, y0 + r * rh
+        for x, q in columns:
+            v = table[row, q].item()
+            shade = (0.15 + 0.75 * min(1, abs(v) / big)) * (1 if hit else 0.35)
+            b += rect(x, y, c - 3, rh - 3, BLUE if v > 0 else ORANGE, r=3, extra=f'fill-opacity="{n(shade)}"')
+        b += text(gap, y + 18, "...", 16, INK if hit else GREY, "middle", 700)
+        b += text(right + 14, y + 20, f"row {row}", 13, INK if hit else GREY, weight=600 if hit else 400)
+    bottom = y0 + 5 * rh
+    for yy in (y0 - 22, bottom + 7):                           # three dots on top of each other: more rows
+        for k in range(3):
+            for x in (x0 + 4.5 * c, right + 34):
+                b += f'<circle cx="{n(x)}" cy="{yy + k * 6}" r="1.8" fill="{GREY}"/>'
+    b += rect(x0 - 5, y0 + 2 * rh - 5, right - x0 + 10, rh + 7, "none", INK, 6, 'stroke-width="2"')
+    b += line(right + 78, y0 - 24, right + 78, bottom + 22, INK, 1.5, both)
+    b += text(right + 92, mid, f"{tok.vocab_size:,} rows", 15, weight=600) + text(right + 92, mid + 20, "one per token", 13, GREY)
+    save("embedding", 900, bottom + 48, "A token id picks one row of 256 numbers from an embedding table with 2,048 rows", b)
 
     # 5. quantization: real weights on a number line
     w = model.blocks[0].attention.qkv.weight[:1].detach()
