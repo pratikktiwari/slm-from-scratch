@@ -353,7 +353,7 @@ def attention():
         b += during(0.6 + k * 0.9, total, total,
                     text(xs[k], 274, f"{weight[k]}%", 15, anchor="middle", weight=600 if weight[k] > 50 else 400), rest=1)
     b += text(xs[6] - 24, 274, "not visible yet", 13, GREY)
-    b += text(40, 312, "“it” looks at itself and every earlier word, and takes most of its meaning from “rabbit”. Example numbers.", 14, GREY)
+    b += text(40, 312, "The percentages show how much attention “it” pays to each word. They are made up for this example.", 14, GREY)
     save("attention", 900, 334, "The word it pays most attention to the word rabbit", b)
 
 
