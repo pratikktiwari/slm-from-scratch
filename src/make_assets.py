@@ -97,6 +97,36 @@ def tensor():
     save("tensor", 900, 304, "A list is a 1D tensor, a table is a 2D tensor and a stack of tables is a 3D tensor", b)
 
 
+def gradient():
+    X, Y = (lambda w: 80 + w * 52), (lambda loss: 310 - loss * 1.55)
+    b = text(40, 36, "How the loss depends on the weight", 16, weight=600)
+    b += line(80, 310, 510, 310, "#bdbdbd", 1.5) + line(80, 310, 80, 70, "#bdbdbd", 1.5)
+    for w in (0, 2, 4, 6, 8):
+        b += text(X(w), 332, str(w), 13, GREY, "middle")
+    for v in (0, 50, 100, 150):
+        b += text(70, Y(v) + 5, str(v), 13, GREY, "end")
+    b += text(295, 356, "weight", 14, GREY, "middle") + text(40, 60, "loss", 14, GREY)
+    b += path("M" + " L".join(f"{n(X(i / 20))} {n(Y((3 * i / 20 - 12) ** 2))}" for i in range(0, 161)), BLUE, 3)
+    b += line(X(0), Y(144), X(1.9), Y(144 - 72 * 1.9), ORANGE, 3, 'stroke-dasharray="7 5" stroke-linecap="round"')
+    b += f'<circle cx="{X(0)}" cy="{n(Y(144))}" r="7" fill="{ORANGE}" stroke="#ffffff" stroke-width="2"/>'
+    b += text(X(0) + 16, Y(144) + 2, "start: weight 0, loss 144", 14)
+    b += text(X(1.3), Y(96), "dashed line: the slope at the start", 14) + text(X(1.3), Y(96) + 20, "gradient = -72", 14, weight=600)
+    b += f'<circle cx="{X(4)}" cy="{Y(0)}" r="7" fill="{AQUA}" stroke="#ffffff" stroke-width="2"/>'
+    b += text(X(4), Y(0) - 60, "goal:", 14, anchor="middle") + text(X(4), Y(0) - 42, "weight 4, loss 0", 14, anchor="middle")
+
+    # close-up of the first 0.01
+    b += rect(560, 56, 304, 276, "#fafafa", LINE, 10) + text(580, 84, "Close-up of the starting point", 14, weight=600)
+    x0, y0, x1, y1 = 640, 126, 780, 236
+    b += line(x0, y0, x0, y1, GREY, 1.5, 'stroke-dasharray="4 4"') + line(x0, y1, x1, y1, GREY, 1.5, 'stroke-dasharray="4 4"')
+    b += line(x0, y0, x1, y1, ORANGE, 3)
+    for x, y in ((x0, y0), (x1, y1)):
+        b += f'<circle cx="{x}" cy="{y}" r="6" fill="{ORANGE}" stroke="#ffffff" stroke-width="2"/>'
+    b += text(x0 + 12, y0 - 4, "144", 14, mono=True) + text(x1 + 10, y1 + 5, "143.28", 14, mono=True)
+    b += text(x0 - 10, 186, "-0.72", 14, anchor="end", mono=True) + text(710, 258, "+0.01", 14, anchor="middle", mono=True)
+    b += text(712, 306, "-0.72 / 0.01 = -72", 16, anchor="middle", weight=600, mono=True)
+    save("gradient", 900, 376, "The gradient is the slope of the loss curve at the current weight, which is -72 at the start", b)
+
+
 def tokenize(tok):
     s = "Once upon a time there was a little rabbit."
     ids = tok.encode(s)
@@ -532,7 +562,7 @@ def model_pictures(tok):
 def main():
     OUT.mkdir(exist_ok=True)
     tok = Tokenizer.load("data/tokenizer.json")
-    tensor(), tokenize(tok), bpe(tok), shift(tok), attention(), mask(), rope(), block(), logloss(), descent(), sft_mask(tok), kv_cache()
+    tensor(), gradient(), tokenize(tok), bpe(tok), shift(tok), attention(), mask(), rope(), block(), logloss(), descent(), sft_mask(tok), kv_cache()
     if "--concepts" not in sys.argv:
         lr_compare(), schedule(), overfit(), loss_curve(), sft_result(), model_pictures(tok)
     print(len(list(OUT.glob("*.svg"))), "pictures")
