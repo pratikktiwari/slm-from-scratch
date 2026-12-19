@@ -165,6 +165,76 @@ def data_split():
     save("data-split", 900, 476, "A page of text is cut near the end: the first 95% becomes the training set, the last 5% the validation set", b)
 
 
+def neural_network():
+    # a real network with 3 inputs, 4 hidden nodes and 1 output, trained for one step
+    inputs, answer, rate = [0.5, 0.9, 0.2], 1.0, 0.35
+    w1 = [[0.8, -0.3, 0.5, 0.2], [0.3, 0.6, -0.5, 0.9], [-0.6, 0.4, 0.7, 0.3]]
+    w2 = [0.5, -0.4, 0.3, 0.2]
+
+    def forward(a, c):
+        hidden = [math.tanh(sum(v * a[i][j] for i, v in enumerate(inputs))) for j in range(4)]
+        return hidden, sum(h * c[j] for j, h in enumerate(hidden))
+
+    hidden, guess = forward(w1, w2)
+    slope = 2 * (guess - answer)                               # gradient of (guess - answer) ** 2
+    new1 = [[w1[i][j] - rate * slope * w2[j] * (1 - hidden[j] ** 2) * inputs[i] for j in range(4)] for i in range(3)]
+    new2 = [w2[j] - rate * slope * hidden[j] for j in range(4)]
+    better = forward(new1, new2)[1]
+
+    total = 13
+    ins, mids, out = [(110, 130 + i * 80) for i in range(3)], [(300, 90 + j * 80) for j in range(4)], (490, 210)
+
+    def animate(attr, times, values, mode="linear"):
+        keys = ";".join(f"{t / total:.4f}" for t in times)
+        return (f'<animate attributeName="{attr}" dur="{total}s" repeatCount="indefinite" calcMode="{mode}" '
+                f'keyTimes="{keys}" values="{";".join(map(str, values))}"/>')
+
+    def edge(p, q, old, new):
+        def color(w):
+            return BLUE if w >= 0 else ORANGE
+        size = [n(1 + 6 * abs(w)) for w in (old, new)]
+        grow = animate("stroke-width", [0, 6, 7.5, 12.8, total], [size[0], size[0], size[1], size[1], size[0]])
+        tint = animate("stroke", [0, 6.8, 12.9, total], [color(old), color(new), color(old), color(old)], "discrete")
+        return (f'<line x1="{p[0]}" y1="{p[1]}" x2="{q[0]}" y2="{q[1]}" stroke="{color(new)}" stroke-width="{size[1]}" '
+                f'stroke-opacity="0.45">{grow}{tint}</line>')
+
+    def pulse(p, q, starts):
+        times, xs, ys, seen = [0], [p[0]], [p[1]], [0]
+        for t in starts:
+            times += [t, t + 0.01, t + 1.2, t + 1.21]
+            xs += [p[0], p[0], q[0], p[0]]
+            ys += [p[1], p[1], q[1], p[1]]
+            seen += [0, 1, 1, 0]
+        times, xs, ys, seen = times + [total], xs + [p[0]], ys + [p[1]], seen + [0]
+        return (f'<circle cx="{p[0]}" cy="{p[1]}" r="5" fill="{INK}" opacity="0">{animate("cx", times, xs)}'
+                f'{animate("cy", times, ys)}{animate("opacity", times, seen)}</circle>')
+
+    def phase(start, end, body, rest=0):
+        return during(start, end, total, body, rest)
+
+    b = "".join(edge(ins[i], mids[j], w1[i][j], new1[i][j]) for i in range(3) for j in range(4))
+    b += "".join(edge(mids[j], out, w2[j], new2[j]) for j in range(4))
+    b += "".join(pulse(p, q, [0.6, 7.9]) for p in ins for q in mids) + "".join(pulse(p, out, [2.0, 9.2]) for p in mids)
+    for (x, y), v in zip(ins, inputs):
+        b += f'<circle cx="{x}" cy="{y}" r="24" fill="#ffffff" stroke="{INK}" stroke-width="2"/>' + text(x, y + 5, str(v), 14, anchor="middle", mono=True)
+    for x, y in mids:
+        b += f'<circle cx="{x}" cy="{y}" r="20" fill="#ffffff" stroke="{INK}" stroke-width="2"/>'
+    b += f'<circle cx="{out[0]}" cy="{out[1]}" r="30" fill="#ffffff" stroke="{AQUA}" stroke-width="3"/>'
+    b += phase(3.2, 7.6, text(out[0], out[1] + 5, f"{guess:.2f}", 16, anchor="middle", mono=True, weight=700))
+    b += phase(10.4, total, text(out[0], out[1] + 5, f"{better:.2f}", 16, anchor="middle", mono=True, weight=700), 1)
+    b += text(out[0], out[1] + 54, "right answer", 13, GREY, "middle") + text(out[0], out[1] + 74, f"{answer:.2f}", 15, anchor="middle", mono=True)
+    for x, s in [(110, "input"), (300, "hidden layer"), (490, "output")]:
+        b += text(x, 46, s, 14, GREY, "middle")
+    steps = [("1. Numbers go in", 0, 2.0), ("2. Each line multiplies by its weight", 2.0, 3.2), ("3. A guess comes out", 3.2, 6),
+             ("4. The weights are adjusted", 6, 7.8), ("5. The next guess is better", 7.8, total)]
+    for k, (s, start, end) in enumerate(steps):
+        y = 118 + k * 44
+        b += phase(start, end, rect(584, y - 21, 292, 32, TINT[YELLOW], YELLOW, 8)) + text(598, y, s, 15)
+    b += text(40, 384, "Every line is one weight. A thicker line is a bigger weight, blue is positive and orange is negative.", 14, GREY)
+    save("neural-network", 900, 408, "Numbers flow through a small neural network, a guess comes out, the weights change and the next guess is better", b)
+    print(f"neural network: guess {guess:.3f} -> {better:.3f}")
+
+
 def tokenize(tok):
     s = "Once upon a time there was a little rabbit."
     ids = tok.encode(s)
@@ -600,7 +670,7 @@ def model_pictures(tok):
 def main():
     OUT.mkdir(exist_ok=True)
     tok = Tokenizer.load("data/tokenizer.json")
-    tensor(), gradient(), data_split(), tokenize(tok), bpe(tok), shift(tok), attention(), mask(), rope(), block(), logloss(), descent(), sft_mask(tok), kv_cache()
+    tensor(), gradient(), data_split(), neural_network(), tokenize(tok), bpe(tok), shift(tok), attention(), mask(), rope(), block(), logloss(), descent(), sft_mask(tok), kv_cache()
     if "--concepts" not in sys.argv:
         lr_compare(), schedule(), overfit(), loss_curve(), sft_result(), model_pictures(tok)
     print(len(list(OUT.glob("*.svg"))), "pictures")
