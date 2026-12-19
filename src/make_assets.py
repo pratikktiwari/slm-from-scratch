@@ -69,6 +69,34 @@ def show(tok, i):
 
 # ---------------------------------------------------------------- text pictures
 
+def tensor():
+    rows = [[3, 7, 1, 5], [8, 2, 6, 4], [0, 9, 3, 7]]
+    c, b = 38, ""
+
+    def grid(x, y, values, first=ORANGE, behind=False):
+        g = ""
+        for r, row in enumerate(values):
+            color = first if r == 0 else BLUE
+            for q, v in enumerate(row):
+                g += rect(x + q * c, y + r * c, c - 4, c - 4, TINT[color], color, 5)
+                if not behind:
+                    g += text(x + q * c + (c - 4) / 2, y + r * c + 23, str(v), 15, anchor="middle", mono=True)
+        return g
+
+    for x, name, what, shape, use in [
+            (40, "1D tensor", "a list", "shape (4)", "one token"),
+            (320, "2D tensor", "a table", "shape (3, 4)", "one piece of text"),
+            (600, "3D tensor", "a stack of tables", "shape (2, 3, 4)", "a batch of texts")]:
+        b += text(x, 40, name, 16, weight=600) + text(x + 84, 40, what, 15, GREY)
+        b += text(x, 258, shape, 14, mono=True) + text(x, 282, f"In this post: {use}", 14, GREY)
+    b += grid(40, 112, rows[:1])
+    b += grid(320, 74, rows)
+    b += grid(656, 74, rows, BLUE, behind=True)                # the table at the back
+    b += rect(594, 104, 4 * c + 8, 3 * c + 8, "#ffffff", "none", 8)
+    b += grid(600, 110, rows)
+    save("tensor", 900, 304, "A list is a 1D tensor, a table is a 2D tensor and a stack of tables is a 3D tensor", b)
+
+
 def tokenize(tok):
     s = "Once upon a time there was a little rabbit."
     ids = tok.encode(s)
@@ -504,7 +532,7 @@ def model_pictures(tok):
 def main():
     OUT.mkdir(exist_ok=True)
     tok = Tokenizer.load("data/tokenizer.json")
-    tokenize(tok), bpe(tok), shift(tok), attention(), mask(), rope(), block(), logloss(), descent(), sft_mask(tok), kv_cache()
+    tensor(), tokenize(tok), bpe(tok), shift(tok), attention(), mask(), rope(), block(), logloss(), descent(), sft_mask(tok), kv_cache()
     if "--concepts" not in sys.argv:
         lr_compare(), schedule(), overfit(), loss_curve(), sft_result(), model_pictures(tok)
     print(len(list(OUT.glob("*.svg"))), "pictures")
