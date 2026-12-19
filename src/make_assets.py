@@ -593,12 +593,72 @@ def sft_result():
 
 # ---------------------------------------------------------------- pictures that need the trained model
 
+def vectors(tok, model):
+    """One token vector times three weight matrices, with real numbers from the first attention layer."""
+    layer, dim = model.blocks[0], model.cfg.dim
+    matrices = [m.T.detach() for m in layer.attention.qkv.weight.chunk(3, dim=0)]        # (256 in, 256 out)
+    kinds = [("query", ORANGE), ("key", BLUE), ("value", AQUA)]
+    shown = list(range(5)) + [None, dim - 1]                   # five numbers, "...", and the last one
+    step, words = 4.5, ["little", "ran", "it"]
+    total = step * len(words)
+
+    def strip(x, y, c, values, color):
+        big, b = values.abs().max().item() * 0.5, ""
+        for k, q in enumerate(shown):
+            if q is None:
+                b += text(x + k * c + c / 2 - 1.5, y + c / 2 + 2, "...", 15, GREY, "middle", 700)
+            else:
+                shade = 0.12 + 0.88 * min(1, abs(values[q].item()) / big)
+                b += rect(x + k * c, y, c - 3, c - 3, color, color, 4, f'fill-opacity="{n(shade)}"')
+        return b
+
+    def width(x, y, w, s):
+        arrow = 'marker-start="url(#a)" marker-end="url(#a)"'
+        return line(x, y, x + w, y, GREY, 1.2, arrow) + text(x + w / 2, y + 18, s, 13, GREY, "middle")
+
+    xt, ct, xm, cm, xo, rows = 40, 27, 366, 13, 660, [96, 232, 368]
+    middle = rows[1] + 45
+    b = ""
+    for x, a, c in [(xt, "1 vector", "one row of numbers"), (xm - 26, "3 weight matrices", "full tables, the same for every token"),
+                    (xo, "3 new vectors", "different for every token")]:
+        b += text(x, 34, a, 16, weight=600) + text(x, 54, c, 13, GREY)
+    b += width(xt, middle + 28, 7 * ct - 3, f"{dim} numbers")
+    for (name, color), m, y in zip(kinds, matrices, rows):
+        b += line(xt + 7 * ct + 8, middle, xm - 44, y + 45, GREY, 1.5, 'marker-end="url(#a)"')
+        b += text(xm - 24, y + 52, "×", 20, anchor="middle")
+        big = m.abs().max().item() * 0.3
+        for r, i in enumerate(shown):
+            for k, j in enumerate(shown):
+                if i is None or j is None:
+                    if (i is None and k in (0, 2, 4, 6)) or (j is None and r in (0, 2, 4, 6)):
+                        b += f'<circle cx="{xm + k * cm + 5.5}" cy="{y + r * cm + 5.5}" r="1.4" fill="{GREY}"/>'
+                else:
+                    shade = 0.12 + 0.88 * min(1, abs(m[i, j].item()) / big)
+                    b += rect(xm + k * cm, y + r * cm, cm - 2, cm - 2, "#555555", r=2, extra=f'fill-opacity="{n(shade)}"')
+        b += rect(xm - 5, y - 5, 7 * cm + 8, 7 * cm + 8, "none", color, 6, 'stroke-width="2"')
+        b += text(xm + 100, y + 32, f"{name} weight", 14, weight=600) + text(xm + 100, y + 50, "matrix", 14, weight=600)
+        b += text(xm + 100, y + 70, f"{dim} × {dim}", 13, GREY)
+        b += text(xo - 34, y + 52, "=", 20, anchor="middle") + text(xo, y + 20, f"{name} vector", 14, weight=600)
+        b += width(xo, y + 66, 7 * ct - 3, f"{dim} numbers")
+    for w, word in enumerate(words):
+        vector = model.embed.weight[tok.encode(" " + word)[0]].detach()
+        normal = layer.norm1(vector).detach()
+        start, rest = w * step, 1 if w == len(words) - 1 else 0
+        g = text(xt, middle - 56, "token", 14, GREY) + chip(xt + 48, middle - 75, word, YELLOW, h=28)[0]
+        b += during(start, start + step, total, g + strip(xt, middle - 13, ct, vector, YELLOW), rest)
+        for k, ((name, color), m, y) in enumerate(zip(kinds, matrices, rows)):
+            b += during(start + 0.8 + k * 0.5, start + step, total, strip(xo, y + 32, ct, normal @ m, color), rest)
+    b += text(40, 500, "Watch the token change: the vectors get new numbers every time, while the three matrices never change.", 14, GREY)
+    save("vectors", 900, 522, "One token vector of 256 numbers is multiplied by three weight matrices of 256 by 256 to give a query, a key and a value vector", b)
+
+
 def model_pictures(tok):
     import torch
     from generate import load
     from quantize import dequantize, quantize
     from model import rotate
     model = load("checkpoints/base.pt", "cpu")
+    vectors(tok, model)
 
     # 1. animated next token prediction, always taking the top choice after the first few words
     ids, frames = tok.encode("Once upon a time there was a"), []
