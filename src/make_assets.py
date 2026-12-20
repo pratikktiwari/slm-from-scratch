@@ -729,10 +729,31 @@ def model_pictures(tok):
         for q in range(T):
             v = m[r, q].item()
             b += rect(x0 + q * c, y0 + r * c, c - 2, c - 2, BLUE if q <= r else "#f4f4f4", r=3, extra=f'fill-opacity="{n(0.04 + 0.96 * min(1, v / 0.6)) if q <= r else 1}"')
-    xx = x0 + T * c + 40
-    b += text(xx, y0 + 20, "How to read it", 15, weight=600)
-    for k, s in enumerate(["Pick a row. That token is", "the one being processed.", "Dark cells are the tokens", "it is paying attention to."]):
-        b += text(xx, y0 + 46 + k * 22, s, 14, GREY)
+    xx = x0 + T * c + 36
+    row = [show(tok, i) for i in sent].index("␣to")
+    b += rect(x0 - 4, y0 + row * c - 4, T * c + 6, c + 6, "none", INK, 6, 'stroke-width="2"')
+
+    def shade(v):
+        return f'fill-opacity="{n(0.04 + 0.96 * min(1, v / 0.6))}"'
+
+    b += text(xx, y0 + 14, "How to read it", 15, weight=600)
+    for k, s in enumerate(["Row: the token being processed.", "Column: a token it can look at.", "Each row adds up to 100%."]):
+        b += text(xx, y0 + 40 + k * 21, s, 14, GREY)
+    b += text(xx, y0 + 126, "Example: the outlined row, “to”", 14, weight=600)
+    weights = m[row, :row + 1]
+    for k, q in enumerate(weights.topk(3).indices.tolist()):
+        y = y0 + 142 + k * 28
+        b += rect(xx, y, 20, 20, BLUE, r=3, extra=shade(weights[q].item()))
+        b += text(xx + 30, y + 15, f"{weights[q].item() * 100:.0f}% on", 14) + text(xx + 84, y + 15, show(tok, sent[q]), 14, mono=True)
+        if show(tok, sent[q]) == "␣b":
+            b += text(xx + 108, y + 15, "(from “basket”)", 14, GREY)
+    rest = 100 - sum(round(v * 100) for v in weights.topk(3).values.tolist())
+    b += text(xx + 30, y0 + 241, f"{rest}% spread over the others", 14, GREY)
+    b += text(xx, y0 + 288, "Colours", 14, weight=600)
+    for k in range(5):
+        b += rect(xx + k * 24, y0 + 302, 22, 20, BLUE, r=3, extra=shade(k * 0.15))
+    b += text(xx, y0 + 340, "0%", 13, GREY) + text(xx + 118, y0 + 340, "60% or more", 13, GREY, "middle")
+    b += rect(xx, y0 + 360, 20, 20, "#f4f4f4", LINE, 3) + text(xx + 30, y0 + 375, "future token, blocked", 14, GREY)
     save("attention-map", 900, y0 + T * c + 26, "Attention weights from the trained model", b)
     print("attention map block", layer + 1)
 
