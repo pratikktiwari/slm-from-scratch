@@ -967,6 +967,38 @@ def weight_tying(tok, model):
     save("weight-tying", 900, 498, "The same table is used to look up the first vector and to score every token at the end", b)
 
 
+def guessers(tok, model):
+    """The top guess of each method after "He shook his", counted from the training text or taken from the model."""
+    import numpy as np
+    import torch
+    words = ["He", "shook", "his"]
+    ids = tok.encode(" ".join(words))
+    data = np.fromfile("data/train.bin", dtype=np.uint16)
+    common = tok.decode([np.bincount(data).argmax()])
+    pair = tok.decode([np.bincount(data[1:][data[:-1] == ids[-1]]).argmax()]).strip()
+    with torch.no_grad():
+        ours = tok.decode([model(torch.tensor([ids]))[0][0, -1].argmax().item()]).strip()
+    rows = [("Random guessing", 0, "any token", "all are equally likely", "#999999"),
+            ("Counting tokens", 0, "a comma" if common == "," else common, "the most common token", "#999999"),
+            ("Counting pairs", 1, pair, "often comes after “his”", YELLOW),
+            ("Our model", 3, ours, "fits the whole text", BLUE)]
+    b = text(30, 38, "What comes after “He shook his”?", 17, weight=600)
+    b += text(230, 76, "what it can see", 14, GREY) + text(570, 76, "its best guess", 14, GREY)
+    for k, (name, seen, guess, why, color) in enumerate(rows):
+        y = 90 + k * 58
+        b += line(30, y, 870, y) + text(30, y + 35, name, 16, weight=600)
+        x = 230
+        for q, word in enumerate(words):
+            if q >= len(words) - seen:
+                b += chip(x, y + 11, word, color, 78, 36, 16)[0]
+            else:
+                b += rect(x, y + 11, 78, 36, "#f1f1f1", "#d5d5d5", 6, 'stroke-dasharray="4 4"') + text(x + 39, y + 35, "?", 16, "#a5a5a5", "middle")
+            x += 86
+        b += line(500, y + 29, 548, y + 29, GREY, 2, 'marker-end="url(#a)"')
+        b += text(570, y + 35, guess, 18, weight=700) + text(678, y + 35, why, 14, GREY)
+    save("guessers", 900, 336, "Random guessing and counting tokens see nothing, counting pairs sees only his and guesses own, our model sees He shook his and guesses head", b)
+
+
 def model_pictures(tok):
     import torch
     from generate import load
@@ -976,6 +1008,7 @@ def model_pictures(tok):
     vectors(tok, model)
     feed_forward(tok, model)
     weight_tying(tok, model)
+    guessers(tok, model)
 
     # 1. animated next token prediction, always taking the top choice after the first few words
     ids, frames = tok.encode("Once upon a time there was a"), []
