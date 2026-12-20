@@ -376,6 +376,50 @@ def mask():
     save("causal-mask", 900, 376, "Each word can only look at itself and the words before it", b)
 
 
+def rotation():
+    x, y, turn = 4, 1, math.radians(50)
+    x2, y2 = x * math.cos(turn) - y * math.sin(turn), x * math.sin(turn) + y * math.cos(turn)
+    ox, oy, u, total = 90, 318, 56, 9
+    X, Y = (lambda v: ox + v * u), (lambda v: oy - v * u)
+
+    def fade(body, start):
+        return (f'<g>{body}<animate attributeName="opacity" dur="{total}s" repeatCount="indefinite" '
+                f'keyTimes="0;{start / total:.4f};{(start + 0.5) / total:.4f};0.97;1" values="0;0;1;1;0"/></g>')
+
+    def hand(a, c, color):
+        return (line(ox, oy, X(a), Y(c), color, 4, 'stroke-linecap="round"')
+                + f'<circle cx="{n(X(a))}" cy="{n(Y(c))}" r="7" fill="{color}" stroke="#ffffff" stroke-width="2"/>')
+
+    b = text(40, 36, "Rotating one pair of numbers", 16, weight=600)
+    for v in range(1, 6):
+        b += line(X(v), Y(0), X(v), Y(4.6), "#f0f0f0") + text(X(v), oy + 20, str(v), 13, GREY, "middle")
+        if v < 5:
+            b += line(X(0), Y(v), X(5.2), Y(v), "#f0f0f0") + text(ox - 12, Y(v) + 5, str(v), 13, GREY, "end")
+    b += line(ox, oy, X(5.3), oy, "#9a9a9a", 1.5, 'marker-end="url(#a)"') + line(ox, oy, ox, Y(4.7), "#9a9a9a", 1.5, 'marker-end="url(#a)"')
+    b += text(X(5.3) + 6, oy + 5, "x", 14, GREY) + text(ox - 14, Y(4.7) + 6, "y", 14, GREY, "end")
+    b += hand(x, y, BLUE) + text(X(x) + 14, Y(y) + 5, "before (4, 1)", 14, weight=600)
+    spin = (f'<animateTransform attributeName="transform" type="rotate" dur="{total}s" repeatCount="indefinite" calcMode="spline" '
+            f'keySplines="0 0 1 1;0.4 0 0.2 1;0 0 1 1;0 0 1 1" keyTimes="0;0.12;0.36;0.97;1" '
+            f'values="0 {ox} {oy};0 {ox} {oy};-50 {ox} {oy};-50 {ox} {oy};0 {ox} {oy}"/>')
+    b += f'<g transform="rotate(-50 {ox} {oy})">{hand(x, y, ORANGE)}{spin}</g>'
+    a0, r = math.atan2(y, x), 92
+    start, end, mid = a0 + 0.06, a0 + turn - 0.08, a0 + turn / 2
+    arc = (f"M{n(ox + r * math.cos(start))} {n(oy - r * math.sin(start))} "
+           f"A{r} {r} 0 0 0 {n(ox + r * math.cos(end))} {n(oy - r * math.sin(end))}")
+    b += fade(path(arc, GREY, 1.5, 'marker-end="url(#a)"') + text(ox + 60 * math.cos(mid), oy - 60 * math.sin(mid) + 5, "50°", 14, anchor="middle"), 2.2)
+    after = line(X(x2), Y(y2) + 9, X(x2), oy, ORANGE, 1.2, 'stroke-dasharray="4 4"') + line(X(x2) - 9, Y(y2), ox, Y(y2), ORANGE, 1.2, 'stroke-dasharray="4 4"')
+    b += fade(after + text(X(x2) + 14, Y(y2) - 2, f"after ({x2:.1f}, {y2:.1f})", 14, weight=600), 3.3)
+
+    xx = 530
+    b += text(xx, 84, "1. Take one pair of numbers", 15, weight=600) + text(xx, 108, "x = 4, y = 1", 15, mono=True)
+    b += fade(text(xx, 150, "2. Pick the angle for this position", 15, weight=600) + text(xx, 174, "θ = 50°", 15, mono=True), 1)
+    b += fade(text(xx, 216, "3. Put them into the formula", 15, weight=600)
+              + text(xx, 242, "x' = 4 × cos(50°) - 1 × sin(50°)", 14, mono=True) + text(xx + 25, 264, f"= {x2:.1f}", 14, mono=True, weight=700)
+              + text(xx, 292, "y' = 4 × sin(50°) + 1 × cos(50°)", 14, mono=True) + text(xx + 25, 314, f"= {y2:.1f}", 14, mono=True, weight=700), 3.3)
+    b += text(40, 376, "The arrow points in a new direction, but its length stays the same. Only the angle carries the position.", 14, GREY)
+    save("rotation", 900, 400, "The point (4, 1) is rotated by 50 degrees around the origin and becomes (1.8, 3.7)", b)
+
+
 def rope():
     b = text(40, 38, "The same word at six different positions", 16, weight=600)
     total, r = 7.5, 34
@@ -809,7 +853,7 @@ def model_pictures(tok):
 def main():
     OUT.mkdir(exist_ok=True)
     tok = Tokenizer.load("data/tokenizer.json")
-    tensor(), gradient(), data_split(), neural_network(), batch(tok), tokenize(tok), bpe(tok), shift(tok), attention(), mask(), rope(), block(), logloss(), descent(), sft_mask(tok), kv_cache()
+    tensor(), gradient(), data_split(), neural_network(), batch(tok), tokenize(tok), bpe(tok), shift(tok), attention(), mask(), rotation(), rope(), block(), logloss(), descent(), sft_mask(tok), kv_cache()
     if "--concepts" not in sys.argv:
         lr_compare(), schedule(), overfit(), loss_curve(), sft_result(), model_pictures(tok)
     print(len(list(OUT.glob("*.svg"))), "pictures")
