@@ -514,6 +514,28 @@ def logloss():
     f.save("loss-function", "Loss is high when the model gives the correct token a low probability")
 
 
+def silu_curve():
+    def silu(v):
+        return v / (1 + math.exp(-v))
+
+    f = Frame(900, 370, (-6, 4), (-1, 4), "number going in", "number coming out", 40, 10, 5)
+    f.b += line(f.x(-6), f.y(0), f.x(4), f.y(0), "#9a9a9a", 1.5) + line(f.x(0), f.y(-1), f.x(0), f.y(4), "#9a9a9a", 1.5)
+    f.line([(0, 0), (4, 4)], "#b5b5b5", "5 6")
+    f.line([(i / 20, silu(i / 20)) for i in range(-120, 81)], BLUE)
+    for v, dx, dy, anchor, label in [(3, 14, 20, "start", "mostly kept"), (-1, 0, 32, "middle", "a small negative number"), (-5, 0, -16, "middle", "almost nothing left")]:
+        f.dot(v, silu(v), BLUE)
+        f.b += text(f.x(v) + dx, f.y(silu(v)) + dy, f"{v} → {silu(v):.2f}", 14, anchor=anchor, weight=600)
+        side = 46 if anchor == "middle" else 0
+        if anchor == "start":
+            f.b += text(f.x(v) + dx, f.y(silu(v)) + dy + 19, label, 13, GREY)
+        elif v == -5:
+            f.b += text(f.x(v), f.y(silu(v)) + dy - 19, label, 13, GREY, "middle")
+        else:
+            f.b += text(f.x(v) + side, f.y(silu(v)) + dy, label, 13, GREY)
+    f.b += text(f.x(2.35), f.y(2.62), "dashed: if nothing changed", 13, GREY, "end")
+    f.save("silu", "The SiLU curve lets positive numbers through and pushes negative numbers towards zero")
+
+
 def descent():
     b = ""
     panels = [("Too small", "safe, but very slow", 0.02), ("Just right", "quick and steady", 0.2), ("Too big", "jumps out of the valley", 1.06)]
@@ -739,6 +761,77 @@ def vectors(tok, model):
     save("vectors", 900, 522, "One token vector of 256 numbers is multiplied by three weight matrices of 256 by 256 to give a query, a key and a value vector", b)
 
 
+def feed_forward(tok, model):
+    """Stretch, gate, squeeze, with the real numbers of the last token of "The little girl" in block 1."""
+    import torch
+    import torch.nn.functional as F
+    ids = tok.encode("The little girl")
+    layer, count = model.blocks[0], len(ids)
+    with torch.no_grad():
+        x = model.embed(torch.tensor([ids]))
+        x = x + layer.attention(layer.norm1(x), model.cos[:count], model.sin[:count])
+        x = layer.norm2(x)[0, -1]
+        up, gate = layer.feed_forward.up(x), F.silu(layer.feed_forward.gate(x))
+        mixed = up * gate
+        out = layer.feed_forward.down(mixed)
+
+    def tidy(q):                                               # the rounded numbers should multiply correctly
+        return f"{round(up[q].item(), 2) * round(gate[q].item(), 2):.2f}" == f"{mixed[q].item():.2f}"
+
+    hidden, some = len(up), 16
+    for first in range(hidden - some):                         # find 16 neighbours with one clear "open" and one clear "closed"
+        near = range(first, first + some)
+        opened = [q for q in near if up[q] > 0.6 and gate[q] > 0.5 and tidy(q)]
+        closed = [q for q in near if up[q] > 0.6 and 0 < gate[q] < 0.08 and tidy(q)]
+        if opened and closed and abs(opened[0] - closed[0]) > 3:
+            break
+    opened, closed, c = opened[0], closed[0], 15
+
+    def strip(x0, y, values, places, size, color, biggest):
+        b = ""
+        for k, q in enumerate(places):
+            if q is None:
+                b += text(x0 + k * size + size / 2 - 1, y + size / 2 + 2, "...", 13, GREY, "middle", 700)
+            else:
+                shade = 0.06 + 0.94 * min(1, abs(values[q].item()) / biggest)
+                b += rect(x0 + k * size, y, size - 2, size + 4, color, color, 3, f'fill-opacity="{n(shade)}"')
+        return b
+
+    arrow = 'marker-end="url(#a)"'
+    small, wide = [0, 1, 2, 3, 4, None, len(x) - 1], list(range(first, first + some)) + [None, hidden - 1]
+    w, mid = len(wide) * c, 320
+    left, right, centre, narrow = 30, 340, mid - w / 2, mid - 7 * 20 / 2
+    marks = [(opened, "a"), (closed, "b")]
+
+    def tags(x0, y):
+        return "".join(text(x0 + (q - first) * c + 6.5, y, name, 13, anchor="middle", weight=700) for q, name in marks)
+
+    b = text(30, 34, "What happens to one token in the feed forward network", 16, weight=600)
+    b += strip(narrow, 66, x, small, 20, YELLOW, x.abs().max().item() * 0.5) + text(narrow - 14, 83, "256 numbers", 14, anchor="end")
+    b += (line(mid - 30, 100, left + w / 2, 138, GREY, 1.5, arrow) + line(mid + 30, 100, right + w / 2, 138, GREY, 1.5, arrow)
+              + text(left, 160, "up", 14, weight=600) + text(left + w, 160, f"{hidden} numbers", 13, GREY, "end")
+              + strip(left, 172, up, wide, c, BLUE, 1.2) + tags(left, 208)
+              + text(right, 160, "gate, after SiLU", 14, weight=600) + text(right + w, 160, f"{hidden} numbers", 13, GREY, "end")
+              + strip(right, 172, gate, wide, c, ORANGE, 1.0) + tags(right, 208))
+    b += (text(mid, 188, "×", 20, anchor="middle") + line(mid, 214, mid, 248, GREY, 1.5, arrow)
+              + strip(centre, 260, mixed, wide, c, AQUA, 1.0) + tags(centre, 296)
+              + text(centre - 12, 274, f"{hidden} numbers", 14, anchor="end"))
+    b += (line(mid, 304, mid, 338, GREY, 1.5, arrow) + strip(narrow, 350, out, small, 20, YELLOW, out.abs().max().item() * 0.5)
+              + text(narrow - 14, 367, "256 numbers", 14, anchor="end"))
+    steps = [("1. Stretch", 152, ["256 numbers become 704, twice."]),
+             ("2. Open or close", 222, ["The gate decides how much of", "each number gets through:",
+                                              f"a: {up[opened].item():.2f} × {gate[opened].item():.2f} = {mixed[opened].item():.2f} half open",
+                                              f"b: {up[closed].item():.2f} × {gate[closed].item():.2f} = {mixed[closed].item():.2f} closed"]),
+             ("3. Squeeze", 350, ["Back to 256 numbers."])]
+    for title, y, lines in steps:
+        b += text(650, y, title, 15, weight=600)
+        for k, s in enumerate(lines):
+            numbers = s[:2] in ("a:", "b:")
+            b += text(650, y + 22 + k * 21, s, 12 if numbers else 14, INK if numbers else GREY, mono=numbers)
+    b += text(30, 414, "Darker means a bigger number. Real values from block 1, with only some of the numbers drawn.", 14, GREY)
+    save("feed-forward", 900, 438, "One token's 256 numbers are stretched to 704, multiplied by a gate, and squeezed back to 256", b)
+
+
 def model_pictures(tok):
     import torch
     from generate import load
@@ -746,6 +839,7 @@ def model_pictures(tok):
     from model import rotate
     model = load("checkpoints/base.pt", "cpu")
     vectors(tok, model)
+    feed_forward(tok, model)
 
     # 1. animated next token prediction, always taking the top choice after the first few words
     ids, frames = tok.encode("Once upon a time there was a"), []
@@ -896,7 +990,7 @@ def model_pictures(tok):
 def main():
     OUT.mkdir(exist_ok=True)
     tok = Tokenizer.load("data/tokenizer.json")
-    tensor(), gradient(), data_split(), neural_network(), batch(tok), tokenize(tok), bpe(tok), shift(tok), attention(), mask(), rotation(), rope(), rope_distance(), block(), logloss(), descent(), sft_mask(tok), kv_cache()
+    tensor(), gradient(), data_split(), neural_network(), batch(tok), tokenize(tok), bpe(tok), shift(tok), attention(), mask(), rotation(), rope(), rope_distance(), block(), logloss(), silu_curve(), descent(), sft_mask(tok), kv_cache()
     if "--concepts" not in sys.argv:
         lr_compare(), schedule(), overfit(), loss_curve(), sft_result(), model_pictures(tok)
     print(len(list(OUT.glob("*.svg"))), "pictures")
