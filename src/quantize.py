@@ -1,4 +1,4 @@
-"""Step 8: store each weight as an 8 bit (or 4 bit) whole number."""
+"""Step 9: store each weight as an 8 bit (or 4 bit) whole number."""
 import torch
 
 
@@ -6,7 +6,8 @@ def quantize(weight, bits=8):
     """One scale per row. Returns small whole numbers plus the scales needed to undo it."""
     top = 2 ** (bits - 1) - 1                                  # 127 for 8 bits, 7 for 4 bits
     scale = weight.abs().amax(dim=1, keepdim=True) / top
-    whole = (weight / scale).round().to(torch.int8)
+    scale = scale.clamp_min(torch.finfo(weight.dtype).tiny)    # avoid dividing by zero
+    whole = (weight / scale).round().clamp(-top, top).to(torch.int8)
     return whole, scale
 
 

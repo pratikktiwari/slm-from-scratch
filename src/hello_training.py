@@ -1,15 +1,44 @@
-"""Step 0: the whole idea of training, with a model that has only one weight."""
+"""The whole idea of training, with a model that has only one weight."""
 import torch
 
-weight = torch.tensor(0.0, requires_grad=True)                 # start with a bad guess
-question, answer = 3.0, 12.0                                   # we want: weight * 3 = 12
+# Part 1: plain Python, six rounds of training
+weight = 0.0               # the one number the model can change
+input_value = 3.0          # the input given to the model
+target_output = 12.0       # the output we want the model to produce
+learning_rate = 0.04       # how big each adjustment is
 
 for step in range(6):
-    guess = weight * question                                  # forward pass
-    loss = (guess - answer) ** 2                               # how wrong are we?
-    loss.backward()                                            # which way should the weight move?
-    print(f"step {step}: weight {weight.item():.2f}  guess {guess.item():5.2f}  "
-          f"loss {loss.item():6.2f}  gradient {weight.grad.item():6.2f}")
-    with torch.no_grad():
-        weight -= 0.04 * weight.grad                           # take a small step downhill
-        weight.grad = None
+    prediction = weight * input_value                           # 1. guess
+    loss = (prediction - target_output) ** 2                    # 2. measure
+    gradient = 2 * (prediction - target_output) * input_value   # 3. blame
+
+    print(f"step {step}: weight {weight:.2f}  prediction {prediction:5.2f}  loss {loss:6.2f}  gradient {gradient:6.2f}")
+
+    weight = weight - learning_rate * gradient                   # 4. nudge
+
+
+# Part 2: the first round again, with PyTorch calculating the gradient
+input_value = 3.0
+target_output = 12.0
+learning_rate = 0.04
+
+weight = torch.tensor(0.0, requires_grad=True)
+
+# 1. Forward pass: make a prediction
+prediction = weight * input_value
+
+# 2. Measure: calculate the loss
+loss = (prediction - target_output) ** 2
+
+# 3. Backward pass: calculate the gradient
+loss.backward()
+
+print("Gradient:", weight.grad)
+# Gradient: tensor(-72.)
+
+# 4. Nudge: update the weight
+with torch.no_grad():
+    weight -= learning_rate * weight.grad
+
+print("Updated weight:", weight.item())
+# Updated weight: 2.88

@@ -9,7 +9,7 @@ pip install -r requirements.txt
 
 python src/prepare_data.py                 # download and clean ten public domain books
 python src/tokenizer.py                    # train the BPE tokenizer
-python src/train.py --steps 1600           # pretrain (add --bf16 on a recent GPU)
+python src/train.py --bf16 --steps 1600    # pretrain (remove --bf16 if it fails or is slower)
 python src/generate.py "Once upon a time"
 
 python src/make_instructions.py            # build the fine tuning data
@@ -32,7 +32,7 @@ for lr in 0.00003 0.003 0.3; do
 done
 python src/train.py $SMALL --steps 1200 --warmup 30 --eval-every 50 --lr 0.003 --dropout 0 --data-fraction 0.04 --name overfit
 
-python src/make_assets.py                  # redraws every picture in assets/
+python tools/make_assets.py                # redraws every picture in assets/
 ```
 
 The two fine tuning tries that failed are still in the code, as `python src/make_instructions.py words` and `python src/make_instructions.py words-repeat`. We trained them for 1500 and 2000 steps (`src/sft.py --steps ...`). Their answers are in `results/sft_try_1.json` and `results/sft_try_2.json`.
@@ -50,7 +50,7 @@ The two fine tuning tries that failed are still in the code, as `python src/make
 | `src/generate.py` | sampling and the KV cache |
 | `src/make_instructions.py`, `src/sft.py` | instruction fine tuning |
 | `src/evaluate.py`, `src/quantize.py` | measurements |
-| `src/make_assets.py` | draws the SVGs |
+| `tools/make_assets.py` | draws the SVGs for the blog, not needed for the model |
 | `results/` | logs from our runs |
 | `assets/` | diagrams and charts |
 

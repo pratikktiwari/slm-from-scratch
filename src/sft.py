@@ -42,27 +42,29 @@ def main():
     tok = Tokenizer.load("data/tokenizer.json")
     model = load("checkpoints/base.pt", device)
     rows = [json.loads(line) for line in open("data/sft.jsonl")]
-    data = [build_example(tok, r["user"], r["assistant"]) for r in rows]
-    val, data = data[:500], data[500:]
+    val_rows = rows[:200]
+    val_answers = {r["assistant"] for r in val_rows}           # the same answer can appear in many rows
+    train_rows = [r for r in rows if r["assistant"] not in val_answers]
+    val = [build_example(tok, r["user"], r["assistant"]) for r in val_rows]
+    data = [build_example(tok, r["user"], r["assistant"]) for r in train_rows]
+    print(f"{len(data):,} examples to train on, {len(val)} kept aside for validation")
     optimizer = make_optimizer(model, args.lr)
     log, started = [], time.time()
 
     def val_loss():
         model.eval()
         with torch.no_grad():
-            losses = [model(*make_batch(val[i:i + 50], 0, device))[1].item() for i in range(0, 500, 50)]
+            losses = [model(*make_batch(val[i:i + 50], 0, device))[1].item() for i in range(0, len(val), 50)]
         model.train()
         return sum(losses) / len(losses)
 
-    best = float("inf")
     for step in range(args.steps + 1):
         if step % 100 == 0:
             v = val_loss()
             log.append([step, v])
             print(f"step {step:5d} | val {v:.3f} | {(time.time() - started) / 60:.1f} min", flush=True)
-            if v < best:
-                best = v
-                torch.save({"config": vars(model.cfg), "model": model.state_dict()}, "checkpoints/chat.pt")
+        if step == args.steps:
+            break
         for group in optimizer.param_groups:
             group["lr"] = learning_rate(step, args.steps, args.lr, warmup=50)
         x, y = make_batch(random.sample(data, args.batch_size), 0, device)
@@ -72,6 +74,9 @@ def main():
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
         optimizer.step()
         optimizer.zero_grad(set_to_none=True)
+    # Keep the final version, not the one with the lowest loss: the loss measures how well the model
+    # guesses new sentences, while we want it to follow requests, which takes longer to learn.
+    torch.save({"config": vars(model.cfg), "model": model.state_dict()}, "checkpoints/chat.pt")
     Path("results/sft.json").write_text(json.dumps(log))
 
 

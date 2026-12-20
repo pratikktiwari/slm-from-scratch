@@ -53,11 +53,15 @@ def instruction_score(model, tok, test, device):
 
 
 def speed(model, tok, use_cache):
+    """Tokens per second. Runs five times and returns the middle result, because timings jump around."""
     prompt = tok.encode("Once upon a time there was a little")
-    torch.manual_seed(0)
-    started = time.time()
-    ids = generate(model, prompt, max_new=240, use_cache=use_cache)
-    return (len(ids) - len(prompt)) / (time.time() - started)
+    results = []
+    for _ in range(5):
+        torch.manual_seed(0)
+        started = time.time()
+        ids = generate(model, prompt, max_new=240, use_cache=use_cache)
+        results.append((len(ids) - len(prompt)) / (time.time() - started))
+    return sorted(results)[2]
 
 
 def main():

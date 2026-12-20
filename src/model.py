@@ -1,4 +1,4 @@
-"""Step 3: the model. A small Llama style decoder only transformer."""
+"""Step 4: the model. A small Llama style decoder only transformer."""
 from dataclasses import dataclass
 
 import torch

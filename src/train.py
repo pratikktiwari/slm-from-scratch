@@ -1,4 +1,4 @@
-"""Step 4: pretraining. The model learns to predict the next token."""
+"""Step 5: pretraining. The model learns to predict the next token."""
 import argparse
 import json
 import math
@@ -37,20 +37,21 @@ def learning_rate(step, max_steps, peak, warmup):
 
 @torch.no_grad()
 def evaluate(model, data, context, device, batch_size=16, max_batches=None):
-    """Average loss over back to back chunks, so the number is the same on every call."""
+    """Average loss over fixed chunks of the data, so the number is comparable on every call."""
+    was_training = model.training
     model.eval()
-    chunks = (len(data) - 1) // context
-    if max_batches:
-        chunks = min(chunks, max_batches * batch_size)
+    chunks = range((len(data) - 1) // context)
+    if max_batches and len(chunks) > max_batches * batch_size:  # take chunks evenly from all the books
+        wanted = max_batches * batch_size
+        chunks = [i * len(chunks) // wanted for i in range(wanted)]
     total, count = 0.0, 0
-    for i in range(0, chunks, batch_size):
-        rows = [data[j * context:(j + 1) * context + 1].astype(np.int64)
-                for j in range(i, min(i + batch_size, chunks))]
+    for i in range(0, len(chunks), batch_size):
+        rows = [data[j * context:(j + 1) * context + 1].astype(np.int64) for j in chunks[i:i + batch_size]]
         rows = torch.from_numpy(np.stack(rows)).to(device)
         _, loss = model(rows[:, :-1], rows[:, 1:])
         total += loss.item() * len(rows)
         count += len(rows)
-    model.train()
+    model.train(was_training)                                  # leave the model as we found it
     return total / count
 
 

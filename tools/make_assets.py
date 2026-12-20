@@ -8,6 +8,7 @@ import textwrap
 from html import escape
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))    # the model code lives in src/
 from tokenizer import Tokenizer, merge
 
 BLUE, ORANGE, AQUA, YELLOW = "#257de0", "#f47230", "#00b894", "#f2a600"
@@ -610,7 +611,7 @@ def model_stages():
     # the two answers are real: src/generate.py with the base and the chat model, temperature 0.7, seed 2
     w, h, top = 236, 232, 92
     cards = [("Base model", "continues text", ["“I've been in a cruel", "voice, and I'm sure I", "should be very little", "about it ...”"], BLUE, 24),
-             ("Fine-tuned model", "follows requests", ["“What's the matter,", "dears?”"], AQUA, 332),
+             ("Fine-tuned model", "follows requests", ["“And what have you", "done with our books?”"], AQUA, 332),
              ("Preference-tuned", "gives the answers", None, "#999999", 640)]
     b = text(24, 40, "What each model does with “Ask me a question.”", 19, weight=600)
     for title, does, answer, color, x in cards:

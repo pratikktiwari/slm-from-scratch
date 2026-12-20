@@ -1,4 +1,4 @@
-"""Step 5: generate text, one token at a time."""
+"""Step 6: generate text, one token at a time."""
 import argparse
 import time
 
@@ -51,7 +51,7 @@ def generate(model, ids, max_new=150, stop=None, use_cache=True, **sampling):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("prompt")
-    p.add_argument("--model", default="checkpoints/base.pt")
+    p.add_argument("--model", help="default: base.pt, or chat.pt with --chat")
     p.add_argument("--chat", action="store_true", help="use the instruction format")
     p.add_argument("--max-new", type=int, default=150)
     p.add_argument("--temperature", type=float, default=0.8)
@@ -63,7 +63,8 @@ def main():
 
     torch.manual_seed(args.seed)
     tok = Tokenizer.load("data/tokenizer.json")
-    model = load(args.model, pick_device())
+    path = args.model or ("checkpoints/chat.pt" if args.chat else "checkpoints/base.pt")
+    model = load(path, pick_device())
     prompt = f"<|user|>{args.prompt}<|assistant|>" if args.chat else args.prompt
     prompt_ids = tok.encode(prompt)
     stop = tok.special["<|end|>" if args.chat else "<|endoftext|>"]
