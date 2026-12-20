@@ -529,6 +529,24 @@ def block():
     save("block", 900, 286, "Data flow through one transformer block with two shortcuts", b)
 
 
+def training_loop():
+    w, h, arrow = 236, 104, 'marker-end="url(#a)"'
+    boxes = [("Get a batch", "pick 16 pieces of text", "get_batch(...)", "#999999", 36, 36),
+             ("1. Guess", "predict the next tokens", "model(x, y)", BLUE, 332, 36),
+             ("2. Measure", "how wrong was it?", "loss", ORANGE, 628, 36),
+             ("3. Blame", "find the gradients", "loss.backward()", YELLOW, 628, 224),
+             ("4. Nudge", "change the weights a little", "optimizer.step()", AQUA, 332, 224)]
+    b = ""
+    for title, what, code, color, x, y in boxes:
+        b += rect(x, y, w, h, TINT[color], color, 12, 'stroke-width="2"') + text(x + w / 2, y + 32, title, 20, anchor="middle", weight=600)
+        b += text(x + w / 2, y + 58, what, 16, anchor="middle") + text(x + w / 2, y + 86, code, 15, GREY, "middle", mono=True)
+    b += line(278, 88, 324, 88, GREY, 2.5, arrow) + line(574, 88, 620, 88, GREY, 2.5, arrow)
+    b += line(746, 146, 746, 216, GREY, 2.5, arrow) + line(622, 276, 576, 276, GREY, 2.5, arrow)
+    b += path("M326 276 H154 V148", GREY, 2.5, arrow)
+    b += text(166, 206, "repeat 1,600 times", 17, weight=600)
+    save("training-loop", 900, 364, "The training loop: get a batch, guess, measure, blame, nudge, and repeat", b)
+
+
 def logloss():
     f = Frame(900, 330, (0, 1), (0, 5), "probability given to the correct token", "loss")
     pts = [(p / 200, -math.log(p / 200)) for p in range(2, 201) if -math.log(p / 200) <= 5]
@@ -1082,7 +1100,7 @@ def model_pictures(tok):
 def main():
     OUT.mkdir(exist_ok=True)
     tok = Tokenizer.load("data/tokenizer.json")
-    tensor(), gradient(), data_split(), neural_network(), batch(tok), tokenize(tok), bpe(tok), shift(tok), attention(), softmax_steps(), mask(), rotation(), rope(), rope_distance(), block(), logloss(), silu_curve(), descent(), sft_mask(tok), kv_cache()
+    tensor(), gradient(), data_split(), neural_network(), batch(tok), tokenize(tok), bpe(tok), shift(tok), attention(), softmax_steps(), mask(), rotation(), rope(), rope_distance(), block(), training_loop(), logloss(), silu_curve(), descent(), sft_mask(tok), kv_cache()
     if "--concepts" not in sys.argv:
         lr_compare(), schedule(), overfit(), loss_curve(), sft_result(), model_pictures(tok)
     print(len(list(OUT.glob("*.svg"))), "pictures")
