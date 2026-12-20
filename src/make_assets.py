@@ -606,6 +606,32 @@ def descent():
     save("learning-rate", 900, 304, "A ball rolling into a valley with a small, a good and a large learning rate", b)
 
 
+def model_stages():
+    # the two answers are real: src/generate.py with the base and the chat model, temperature 0.7, seed 2
+    w, h, top = 236, 232, 92
+    cards = [("Base model", "continues text", ["“I've been in a cruel", "voice, and I'm sure I", "should be very little", "about it ...”"], BLUE, 24),
+             ("Fine-tuned model", "follows requests", ["“What's the matter,", "dears?”"], AQUA, 332),
+             ("Preference-tuned", "gives the answers", None, "#999999", 640)]
+    b = text(24, 40, "What each model does with “Ask me a question.”", 19, weight=600)
+    for title, does, answer, color, x in cards:
+        dash = "" if answer else 'stroke-dasharray="7 6"'
+        b += rect(x, top, w, h, TINT[color], color, 12, f'stroke-width="2" {dash}')
+        b += text(x + w / 2, top + 36, title, 20, anchor="middle", weight=600) + text(x + w / 2, top + 62, does, 17, anchor="middle")
+        if answer:
+            b += line(x + 20, top + 82, x + w - 20, top + 82, color, 1)
+            for k, s in enumerate(answer):
+                b += text(x + w / 2, top + 114 + k * 26, s, 16, anchor="middle")
+        else:
+            b += text(x + w / 2, top + 84, "people prefer", 17, anchor="middle")
+            b += text(x + w / 2, top + 148, "not trained", 16, GREY, "middle") + text(x + w / 2, top + 172, "in this post", 16, GREY, "middle")
+    for x in (264, 572):
+        b += line(x, top + h / 2, x + 62, top + h / 2, GREY, 2.5, 'marker-end="url(#a)"')
+    b += text(296, 356, "trained on request and answer pairs", 16, GREY, "middle") + text(604, 356, "trained on which answer is better", 16, GREY, "middle")
+    for x in (296, 604):
+        b += line(x, 338, x, top + h / 2 + 10, "#b5b5b5", 1.5, 'stroke-dasharray="3 4"')
+    save("model-stages", 900, 378, "A base model continues text, a fine-tuned model follows requests, and a preference-tuned model gives the answers people prefer", b)
+
+
 def sft_mask(tok):
     rows = [("<|user|>", 0), ("Ask me a question.", 0), ("<|assistant|>", 0)]
     b = text(40, 40, "One training example", 16, weight=600)
@@ -1159,7 +1185,7 @@ def model_pictures(tok):
 def main():
     OUT.mkdir(exist_ok=True)
     tok = Tokenizer.load("data/tokenizer.json")
-    tensor(), gradient(), data_split(), neural_network(), batch(tok), tokenize(tok), bpe(tok), shift(tok), attention(), softmax_steps(), mask(), rotation(), rope(), rope_distance(), block(), training_loop(), logloss(), silu_curve(), descent(), sft_mask(tok), top_p(), kv_cache()
+    tensor(), gradient(), data_split(), neural_network(), batch(tok), tokenize(tok), bpe(tok), shift(tok), attention(), softmax_steps(), mask(), rotation(), rope(), rope_distance(), block(), training_loop(), logloss(), silu_curve(), descent(), model_stages(), sft_mask(tok), top_p(), kv_cache()
     if "--concepts" not in sys.argv:
         lr_compare(), schedule(), overfit(), loss_curve(), sft_result(), model_pictures(tok)
     print(len(list(OUT.glob("*.svg"))), "pictures")
