@@ -439,6 +439,49 @@ def rope():
     save("rope", 900, 356, "Rotary position embeddings turn each pair of numbers by an angle that depends on position", b)
 
 
+def rope_distance():
+    turn, places, step = 50, [0, 1, 3, 5], 3.2                 # degrees per position, where the pair of words stands
+    total, score = step * len(places), math.cos(math.radians(50))
+    x0, slot, cx, cy, r = 40, 102.5, 170, 276, 92
+    words = [("little", BLUE), ("girl", ORANGE)]
+
+    def glide(kind, values):                                   # wait in each place, then move smoothly to the next one
+        keys, vals = [], []
+        for k, v in enumerate(values):
+            keys += [k * step / total, ((k + 1) * step - 0.9) / total]
+            vals += [v, v]
+        keys, vals = keys + [1], vals + [values[0]]
+        splines = ";".join(["0 0 1 1", "0.4 0 0.2 1"] * len(values))
+        return (f'<animateTransform attributeName="transform" type="{kind}" dur="{total}s" repeatCount="indefinite" '
+                f'calcMode="spline" keySplines="{splines}" keyTimes="{";".join(f"{t:.4f}" for t in keys)}" values="{";".join(vals)}"/>')
+
+    b = text(40, 36, "The same two words at different places in the text", 16, weight=600)
+    for q in range(8):
+        b += rect(x0 + q * slot, 58, slot - 8, 40, "#f6f6f6", LINE, 8) + text(x0 + q * slot + slot / 2 - 4, 120, f"position {q}", 13, GREY, "middle")
+    pair = "".join(chip(x0 + k * slot + 3, 61, w, color, slot - 14, 34)[0] for k, (w, color) in enumerate(words))
+    b += f'<g>{pair}{glide("translate", [f"{n(p * slot)} 0" for p in places])}</g>'
+
+    b += f'<circle cx="{cx}" cy="{cy}" r="{r + 12}" fill="#fafafa" stroke="{LINE}"/>'
+    ex, ey = cx + r * math.cos(math.radians(turn)), cy - r * math.sin(math.radians(turn))
+    wedge = path(f"M{cx} {cy} L{cx + 46} {cy} A46 46 0 0 0 {n(cx + 46 * math.cos(math.radians(turn)))} {n(cy - 46 * math.sin(math.radians(turn)))} Z", "none", 0, fill=TINT[YELLOW])
+    hands = "".join(line(cx, cy, x, y, color, 4, 'stroke-linecap="round"') + f'<circle cx="{n(x)}" cy="{n(y)}" r="7" fill="{color}" stroke="#ffffff" stroke-width="2"/>'
+                    for x, y, color in [(cx + r, cy, BLUE), (ex, ey, ORANGE)])
+    b += f'<g>{wedge}{hands}{glide("rotate", [f"{-p * turn} {cx} {cy}" for p in places])}</g>'
+
+    xx = 340
+    b += text(xx, 208, "both hands turn", 14, GREY) + text(xx, 322, "these never change", 14, GREY)
+    for k, (w, color) in enumerate(words):
+        y = 238 + k * 30
+        b += f'<circle cx="{xx + 7}" cy="{y - 5}" r="6" fill="{color}"/>' + text(xx + 22, y, w, 15, mono=True)
+        for j, p in enumerate(places):
+            value = text(xx + 100, y, f"position {p + k}, turned by {(p + k) * turn}°", 15)
+            b += during(j * step, (j + 1) * step, total, value, 1 if j == 0 else 0)
+    b += rect(xx, 336, 520, 42, TINT[YELLOW], YELLOW, 8)
+    b += text(xx + 18, 362, f"angle between them: {turn}°", 15, weight=600) + text(xx + 290, 362, f"score: cos({turn}°) = {score:.2f}", 15, weight=600)
+    b += text(40, 428, "This uses the fast pair, which turns 50° per position. Both hands start in the same direction, with a length of 1.", 14, GREY)
+    save("rope-distance", 900, 450, "Two neighbouring words move along the text, both hands turn by the same amount, and the angle and score between them stay the same", b)
+
+
 def block():
     cy, b = 170, text(40, 38, "One transformer block", 16, weight=600)
     boxes = [(120, 90, "Norm", "keep sizes sane", "#999999"), (240, 130, "Attention", "words talk", BLUE),
@@ -853,7 +896,7 @@ def model_pictures(tok):
 def main():
     OUT.mkdir(exist_ok=True)
     tok = Tokenizer.load("data/tokenizer.json")
-    tensor(), gradient(), data_split(), neural_network(), batch(tok), tokenize(tok), bpe(tok), shift(tok), attention(), mask(), rotation(), rope(), block(), logloss(), descent(), sft_mask(tok), kv_cache()
+    tensor(), gradient(), data_split(), neural_network(), batch(tok), tokenize(tok), bpe(tok), shift(tok), attention(), mask(), rotation(), rope(), rope_distance(), block(), logloss(), descent(), sft_mask(tok), kv_cache()
     if "--concepts" not in sys.argv:
         lr_compare(), schedule(), overfit(), loss_curve(), sft_result(), model_pictures(tok)
     print(len(list(OUT.glob("*.svg"))), "pictures")
