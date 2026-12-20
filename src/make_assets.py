@@ -622,6 +622,32 @@ def sft_mask(tok):
     save("sft-mask", 900, 214, "Only the answer part of an instruction example is graded", b)
 
 
+def top_p():
+    limit = 95
+    cases = [(40, "The model is sure", "Once upon a ...", [("time", 81), ("day", 15), ("hill", 1), ("moment", 1), ("tree", 1), ("word", 1)]),
+             (480, "The model is not sure", "She saw a ...", [("man", 30), ("little", 25), ("bird", 20), ("door", 13), ("light", 8), ("king", 4)])]
+    b = text(40, 36, "Top-p = 0.95: keep adding tokens until the total reaches 95%", 16, weight=600)
+    for x, title, prompt, tokens in cases:
+        assert sum(v for _, v in tokens) == 100
+        b += text(x, 74, title, 15, weight=600) + text(x, 95, prompt, 14, GREY, mono=True)
+        b += text(x + 380, 95, "running total", 13, GREY, "end")
+        total, kept = 0, 0
+        for k, (word, value) in enumerate(tokens):
+            y, keep = 110 + k * 34, total < limit
+            total += value
+            kept += keep
+            ink = INK if keep else "#a5a5a5"
+            b += text(x + 62, y + 17, word, 14, ink, "end", mono=True)
+            b += rect(x + 72, y, max(3, value * 2), 24, BLUE if keep else "#dcdcdc", r=3)
+            b += text(x + 72 + max(3, value * 2) + 8, y + 17, f"{value}%", 14, ink)
+            b += text(x + 380, y + 17, f"{total}%", 14, ink, "end", 700 if keep and total >= limit else 400)
+        y = 110 + kept * 34 - 5
+        b += line(x, y, x + 380, y, ORANGE, 2, 'stroke-dasharray="6 5"')
+        b += text(x, 344, f"{kept} tokens stay, {len(tokens) - kept} dropped" if kept > 1 else "", 15, weight=600)
+    b += text(40, 378, "The model then picks one of the blue tokens. The numbers are made up for this example.", 14, GREY)
+    save("top-p", 900, 402, "With top-p at 95%, a sure model keeps 2 tokens and an unsure model keeps 5", b)
+
+
 def kv_cache():
     words, s, b = ["Once", "upon", "a", "time", "there", "was"], 40, ""
     total = 8
@@ -1100,7 +1126,7 @@ def model_pictures(tok):
 def main():
     OUT.mkdir(exist_ok=True)
     tok = Tokenizer.load("data/tokenizer.json")
-    tensor(), gradient(), data_split(), neural_network(), batch(tok), tokenize(tok), bpe(tok), shift(tok), attention(), softmax_steps(), mask(), rotation(), rope(), rope_distance(), block(), training_loop(), logloss(), silu_curve(), descent(), sft_mask(tok), kv_cache()
+    tensor(), gradient(), data_split(), neural_network(), batch(tok), tokenize(tok), bpe(tok), shift(tok), attention(), softmax_steps(), mask(), rotation(), rope(), rope_distance(), block(), training_loop(), logloss(), silu_curve(), descent(), sft_mask(tok), top_p(), kv_cache()
     if "--concepts" not in sys.argv:
         lr_compare(), schedule(), overfit(), loss_curve(), sft_result(), model_pictures(tok)
     print(len(list(OUT.glob("*.svg"))), "pictures")
