@@ -357,6 +357,32 @@ def attention():
     save("attention", 900, 334, "The word it pays most attention to the word rabbit", b)
 
 
+def softmax_steps():
+    scores = [2, 1, 0, -1]
+    powers = [math.exp(v) for v in scores]
+    total = sum(powers)
+    b = text(40, 36, "Softmax turns any list of scores into percentages", 16, weight=600)
+    columns = [(40, "Scores", "any numbers, even negative"), (300, "1. Raise e to each score", "every result is above 0"),
+               (600, "2. Divide by the total", "now they add up to 100%")]
+    for x, name, note in columns:
+        b += text(x, 78, name, 15, weight=600) + text(x, 98, note, 13, GREY)
+    zero = 104
+    b += line(zero, 114, zero, 270, "#bdbdbd", 1.5)
+    for k, (score, power) in enumerate(zip(scores, powers)):
+        y, w = 120 + k * 38, score * 36
+        b += rect(min(zero, zero + w), y, max(2, abs(w)), 22, ORANGE if score < 0 else BLUE, r=3)
+        b += text(zero + max(w, 0) + 10, y + 16, str(score), 15, mono=True)
+        for x, width, share, label in [(300, 150, power / powers[0], f"{power:.2f}"), (600, 180, power / total, f"{power / total * 100:.0f}%")]:
+            b += rect(x, y, width * share, 22, BLUE, r=3)
+            b += text(x + width * share + 10, y + 16, label, 14, weight=700 if label[-1] == "%" else 400)
+    for x in (236, 540):
+        b += line(x, 188, x + 36, 188, GREY, 1.5, 'marker-end="url(#a)"')
+    b += line(300, 278, 500, 278) + line(600, 278, 840, 278)
+    b += text(300, 302, f"total = {total:.2f}", 14, weight=600) + text(600, 302, "total = 100%", 14, weight=600)
+    b += text(40, 340, "e is a fixed number, about 2.72. The order never changes, but the biggest score gets a much bigger share.", 14, GREY)
+    save("softmax", 900, 364, "Softmax turns the scores 2, 1, 0 and -1 into 64, 24, 9 and 3 percent", b)
+
+
 def mask():
     words = ["Once", "upon", "a", "time", "there", "was"]
     s, x0, y0 = 46, 170, 78
@@ -832,6 +858,71 @@ def feed_forward(tok, model):
     save("feed-forward", 900, 438, "One token's 256 numbers are stretched to 704, multiplied by a gate, and squeezed back to 256", b)
 
 
+def weight_tying(tok, model):
+    """The embedding table is used twice: one row goes in, and every row is compared at the end."""
+    import torch
+    prompt, words = "She opened the", [" the", " said", " time", " door", " room", " window"]
+    table, dim = model.embed.weight.detach(), model.cfg.dim
+    ids = tok.encode(prompt)
+    rows = sorted(tok.encode(w)[0] for w in words)
+    final = []
+    hook = model.norm.register_forward_hook(lambda module, given, result: final.append(result.detach()[0, -1]))
+    with torch.no_grad():
+        logits = model(torch.tensor([ids]))[0][0, -1]
+    hook.remove()
+    final, used, best = final[0], ids[-1], logits.argmax().item()
+    assert best in rows and torch.allclose(table @ final, logits, atol=1e-4)
+    shown = [0, 1, 2, 3, 4, 5, None, dim - 1]
+    x0, y0, c, rh, right = 330, 104, 26, 34, 330 + 8 * 26
+    arrow = 'marker-end="url(#a)"'
+
+    def cells(x, y, values, colors, size, strength=1.0):
+        big, b = values.abs().max().item() * 0.5, ""
+        for k, q in enumerate(shown):
+            if q is None:
+                b += text(x + k * size + size / 2 - 1, y + size / 2 + 1, "...", 14, GREY, "middle", 700)
+            else:
+                v = values[q].item()
+                b += rect(x + k * size, y, size - 3, size - 3, colors[0] if v > 0 else colors[1], r=3,
+                          extra=f'fill-opacity="{n((0.12 + 0.8 * min(1, abs(v) / big)) * strength)}"')
+        return b
+
+    b = text(x0 + 4 * c, 34, "One shared table", 16, anchor="middle", weight=600)
+    b += text(x0 + 4 * c, 56, f"{tok.vocab_size:,} rows × {dim} numbers", 14, GREY, "middle")
+    b += rect(x0 - 92, y0 - 24, 8 * c + 102, len(rows) * rh + 36, "#fafafa", LINE, 10)
+    top = max(logits[i].item() for i in rows)
+    zero = right + 82
+    for r, i in enumerate(rows):
+        y, strong = y0 + r * rh, i in (used, best)
+        b += text(x0 - 12, y + 17, show(tok, i), 14, anchor="end", mono=True, weight=700 if strong else 400)
+        b += cells(x0, y, table[i], (BLUE, ORANGE), c, 1 if strong else 0.55)
+        if i == used:
+            b += rect(x0 - 5, y - 5, 8 * c + 7, c + 7, "none", YELLOW, 6, 'stroke-width="3"')
+            row = y
+        v = logits[i].item()
+        w = abs(v) / top * 170
+        b += line(right + 16, y + 12, zero - 36, y + 12, GREY, 1.2, arrow)
+        b += rect(zero if v > 0 else zero - w, y + 1, max(2, w), 22, AQUA if i == best else "#b9b9b9", r=3)
+        b += text(zero + max(w, 0) * (v > 0) + 10, y + 18, f"{v:.1f}", 14, weight=700 if i == best else 400)
+    b += text(x0 - 40, y0 + len(rows) * rh + 4, "...", 15, GREY, "middle", 700)
+
+    b += text(30, 34, "1. At the start", 15, weight=600) + text(30, 55, "look up one row", 14, GREY)
+    b += chip(30, row - 1, show(tok, used), YELLOW, 70, 28, 14)[0] + line(106, row + 13, x0 - 100, row + 13, GREY, 1.5, arrow)
+    b += text(zero, 34, "2. At the end", 15, weight=600) + text(zero, 55, "compare with every row", 14, GREY)
+
+    yb = 392
+    b += path(f"M{x0 - 100} {row + 30} H140 V{yb - 14}", GREY, 1.5, arrow) + text(152, 250, "copy", 13, GREY)
+    b += cells(40, yb, table[used], (YELLOW, YELLOW), c) + text(40, yb + 44, f"the row of “{tok.decode([used]).strip()}”", 14, GREY)
+    b += line(252, yb + 12, 318, yb + 12, GREY, 1.5, arrow)
+    b += rect(328, yb - 12, 212, 48, "#f4f4f4", "#b5b5b5", 8) + text(434, yb + 17, "6 transformer blocks", 15, anchor="middle", weight=600)
+    b += line(546, yb + 12, 620, yb + 12, GREY, 1.5, arrow)
+    b += cells(632, yb, final, (AQUA, AQUA), c) + text(632, yb + 44, "the final vector", 14, GREY)
+    b += line(734, yb - 8, 734, y0 + len(rows) * rh + 22, GREY, 1.5, arrow)
+    b += text(746, yb - 22, "dot product", 13, GREY)
+    b += text(30, 474, f"The text is “{prompt}”. The row that matches best is “{tok.decode([best]).strip()}”, so it gets the highest score. These are real scores.", 14, GREY)
+    save("weight-tying", 900, 498, "The same table is used to look up the first vector and to score every token at the end", b)
+
+
 def model_pictures(tok):
     import torch
     from generate import load
@@ -840,6 +931,7 @@ def model_pictures(tok):
     model = load("checkpoints/base.pt", "cpu")
     vectors(tok, model)
     feed_forward(tok, model)
+    weight_tying(tok, model)
 
     # 1. animated next token prediction, always taking the top choice after the first few words
     ids, frames = tok.encode("Once upon a time there was a"), []
@@ -990,7 +1082,7 @@ def model_pictures(tok):
 def main():
     OUT.mkdir(exist_ok=True)
     tok = Tokenizer.load("data/tokenizer.json")
-    tensor(), gradient(), data_split(), neural_network(), batch(tok), tokenize(tok), bpe(tok), shift(tok), attention(), mask(), rotation(), rope(), rope_distance(), block(), logloss(), silu_curve(), descent(), sft_mask(tok), kv_cache()
+    tensor(), gradient(), data_split(), neural_network(), batch(tok), tokenize(tok), bpe(tok), shift(tok), attention(), softmax_steps(), mask(), rotation(), rope(), rope_distance(), block(), logloss(), silu_curve(), descent(), sft_mask(tok), kv_cache()
     if "--concepts" not in sys.argv:
         lr_compare(), schedule(), overfit(), loss_curve(), sft_result(), model_pictures(tok)
     print(len(list(OUT.glob("*.svg"))), "pictures")
